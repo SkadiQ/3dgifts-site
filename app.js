@@ -287,18 +287,21 @@
       if (step === 1) {
         if (!f.name.value.trim()) { err('Вкажіть імʼя.'); return false; }
         if (f.phone.value.replace(/\D/g, '').length < 9) { err('Вкажіть номер телефону.'); return false; }
-        if (!f.city.value.trim() || !f.branch.value.trim()) { err('Вкажіть місто та відділення Нової пошти.'); return false; }
+        if (isIntl()) { if (!f.icountry.value.trim() || !f.icity.value.trim() || !f.iaddr.value.trim() || !f.izip.value.trim()) { err('Вкажіть країну, місто, адресу та поштовий індекс.'); return false; } }
+        else if (!f.city.value.trim() || !f.branch.value.trim()) { err('Вкажіть місто та відділення Нової пошти.'); return false; }
       }
       if (step === 2 && !f.consent.checked) { err('Потрібна згода з умовами та політикою конфіденційності.'); return false; }
       return true;
     }
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function isIntl() { return form.dest.value === 'intl'; }
+    form.dest.addEventListener('change', function () { document.getElementById('oNp').hidden = isIntl(); document.getElementById('oIntl').hidden = !isIntl(); });
     function mess() { var f = form, m = f.messenger.value, n = f.nick.value.trim(); return m + (n ? ' ' + n : ''); }
     function summary() {
       var f = form, h = '<b>Фігурка:</b> ' + esc(what()) + '<br><b>Фото:</b> ' + photos.length + '<br>' +
         (showPrice() ? '<b>Орієнтовна вартість:</b> ' + priceTxt() + '<br>' : '') +
         '<b>Контакт:</b> ' + esc(f.name.value.trim()) + ', ' + esc(f.phone.value.trim()) + ' (' + esc(mess()) + ')<br>' +
-        '<b>Доставка:</b> Нова пошта, ' + esc(f.city.value.trim()) + ', ' + esc(f.branch.value.trim());
+        '<b>Доставка:</b> ' + (isIntl() ? esc(f.icountry.value.trim()) + ', ' + esc(f.icity.value.trim()) + ', ' + esc(f.iaddr.value.trim()) + ', ' + esc(f.izip.value.trim()) : 'Нова пошта, ' + esc(f.city.value.trim()) + ', ' + esc(f.branch.value.trim()));
       if (f.other.checked && f.receiver.value.trim()) h += '<br><b>Отримувач:</b> ' + esc(f.receiver.value.trim());
       document.getElementById('oSum').innerHTML = h;
     }
@@ -407,11 +410,11 @@
       if (sending || !val()) return;
       if (step < 2) { track('order_step' + (step + 2)); go(step + 1); return; }
       sending = true; next.disabled = true; next.textContent = 'Надсилаємо…'; msg.textContent = 'Секунду, оформлюємо замовлення…'; msg.className = 'msg';
-      var f = form, mine = photos.slice();
+      var f = form, mine = photos.slice(), intlSent = isIntl();
       var base = { key: FORM_KEY, consent: true, website: f.website.value };
       var body = JSON.stringify(Object.assign({ action: 'site_order' }, base, {
         name: f.name.value.trim(), phone: f.phone.value.trim(), messenger: mess(), what: what(), sum: showPrice() ? (sum() || 0) : 0,
-        city: f.city.value.trim(), branch: f.branch.value.trim(), receiver: f.other.checked ? f.receiver.value.trim() : '', comment: f.comment.value.trim(),
+        intl: isIntl(), city: isIntl() ? (f.icountry.value.trim() + ', ' + f.icity.value.trim()) : f.city.value.trim(), branch: isIntl() ? (f.iaddr.value.trim() + ', індекс ' + f.izip.value.trim()) : f.branch.value.trim(), receiver: f.other.checked ? f.receiver.value.trim() : '', comment: f.comment.value.trim(),
         photos_count: mine.length, utm_source: utm.utm_source, utm_campaign: utm.utm_campaign, utm_medium: utm.utm_medium, page: location.hostname + location.pathname, fill_ms: Date.now() - t0
       }));
       function post(b) { return fetch(FORM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: b, redirect: 'follow' }).then(function (r) { return r.json(); }); }
@@ -419,12 +422,12 @@
         .then(function (j) {
           if (!(j && j.ok)) throw new Error(j && j.error);
           track('order_submit');
-          var paySum = showPrice() ? (sum() || 0) : 0;
+          var paySum = (showPrice() && !intlSent) ? (sum() || 0) : 0;
           form.hidden = true; document.getElementById('oSteps').hidden = true; document.getElementById('oDone').hidden = false;
           document.getElementById('oNum').textContent = j.id || '';
           setupPay(paySum, j.id || '');
           document.getElementById('oTg').href = 'https://t.me/order_gifts3d?text=' + encodeURIComponent('Вітаю! Моє замовлення з сайту № ' + (j.id || ''));
-          form.reset(); photos = []; drawThumbs();
+          form.reset(); photos = []; drawThumbs(); document.getElementById('oNp').hidden = false; document.getElementById('oIntl').hidden = true;
           // фото вантажимо у фоні, щоб клієнт не чекав: по одному запиту на фото, паралельно
           var st2 = document.getElementById('oPhotoState'), done = 0, fail = 0;
           if (!mine.length || j.duplicate) { st2.hidden = true; return; }

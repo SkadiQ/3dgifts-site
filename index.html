@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
 </head>
 <body id="top">
 
@@ -231,9 +231,19 @@
           <select name="messenger"><option>Telegram</option><option>Instagram</option><option>Viber</option><option>WhatsApp</option><option>Facebook</option><option>Threads</option></select>
         </label>
         <label>Нік або посилання (для Telegram, Instagram, Facebook чи Threads)<input name="nick" type="text" maxlength="60" placeholder="@нік"></label>
-        <b class="oh">Доставка Новою поштою</b>
+        <b class="oh">Доставка</b>
+        <label>Куди доставити<select name="dest"><option value="ua">Україна (Нова пошта)</option><option value="intl">Інша країна</option></select></label>
+        <div class="dc" id="oNp">
         <label>Місто<input name="city" type="text" maxlength="120" autocomplete="off" list="npCities" placeholder="Почніть вводити назву й оберіть зі списку" required><datalist id="npCities"></datalist></label>
         <label>Відділення або поштомат (номер)<input name="branch" type="text" maxlength="160" autocomplete="off" list="npBranches" placeholder="Введіть номер і оберіть зі списку" required><datalist id="npBranches"></datalist></label>
+        </div>
+        <div class="dc" id="oIntl" hidden>
+          <label>Країна<input name="icountry" type="text" maxlength="60" autocomplete="country-name"></label>
+          <label>Місто<input name="icity" type="text" maxlength="80" autocomplete="address-level2"></label>
+          <label>Адреса (вулиця, будинок, квартира)<input name="iaddr" type="text" maxlength="160" autocomplete="street-address"></label>
+          <label>Поштовий індекс<input name="izip" type="text" maxlength="20" autocomplete="postal-code"></label>
+          <p class="sub small">Вартість доставки в іншу країну рахуємо індивідуально й повідомимо вам перед оплатою.</p>
+        </div>
         <label class="chk"><input type="checkbox" name="other"> <span>Отримувач інша людина</span></label>
         <label id="oRecvBox" hidden>Імʼя та телефон отримувача<input name="receiver" type="text" maxlength="120"></label>
         <label>Коментар (необовʼязково)<textarea name="comment" rows="3" maxlength="500" placeholder="Для кого подарунок, до якої дати, побажання"></textarea></label>
@@ -282,7 +292,7 @@
 </div>
 
 <script src="viz.js?v=9"></script>
-<script src="i18n.js?v=39"></script>
-<script src="app.js?v=39"></script>
+<script src="i18n.js?v=40"></script>
+<script src="app.js?v=40"></script>
 </body>
 </html>
