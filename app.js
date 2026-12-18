@@ -31,6 +31,7 @@
   function moneyNum(n) { return CUR === 'UAH' ? grp(n) : money(n); }
   window.Money = { set: setNote, note: curNote, cur: function () { return CUR; }, money: money, num: moneyNum, rate: function () { return { EUR: eff('EUR'), USD: eff('USD') }; } };
   var PLASTIC_MIN = 20;     // пластик лише від цього розміру (см); менші розміри (5, 10, 15) тільки фотополімер
+  var POPULAR_SIZE = 15;    // за таблицею замовлень (18.12.2026): 15 см = ~69% виконаних замовлень (342 з 496), далі 20 см ~14%, 10 см ~9%, 25 см ~5%
   var STD_DAYS = 21;        // стандартний термін виготовлення: 2–3 тижні; на дату раніше за це = термінове
   var URGENT_PER_DAY = 3;   // ЗАТВЕРДЖЕНО власником 18.12.2026: +3% до ціни за кожен день, на який термін коротший за STD_DAYS
   var URGENT_CAP = 50;      // максимум доплати, %
@@ -66,7 +67,7 @@
   (function () {
     var draft = /[?&]draft\b/.test(location.search);
     if (!(SHOW_PRICES || draft)) return;
-    document.getElementById('prices').hidden = false;
+    // блок «Вартість» (набори й ціни за стилями) прибрано за рішенням власника 18.12.2026; ціни лише в калькуляторі
     document.getElementById('calc').hidden = false;
     var end = new Date(UNTIL).getTime(), live = Date.now() < end;
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
@@ -216,7 +217,7 @@
     var box = document.getElementById('order'), form = document.getElementById('orderForm'), msg = document.getElementById('oMsg');
     var next = document.getElementById('oNext'), back = document.getElementById('oBack'), steps = [].slice.call(form.querySelectorAll('.ostep'));
     var pills = [].slice.call(document.querySelectorAll('#oSteps li')), thumbs = document.getElementById('oThumbs'), files = document.getElementById('oFiles');
-    var C, st, ppl = 1, size = 10, mat = 'plastic', term = 'std', date = '', indiv = false, ix = {}, xS = false, xL = false, step = 0, photos = [], t0 = 0, sending = false;
+    var C, st, ppl = 1, size = POPULAR_SIZE, mat = 'plastic', term = 'std', date = '', indiv = false, ix = {}, xS = false, xL = false, step = 0, photos = [], t0 = 0, sending = false;
     var LS = 'order_draft_v1';
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
     function showPrice() { return !document.getElementById('calc').hidden; }
@@ -250,7 +251,7 @@
       document.getElementById('oPeopleBox').hidden = st.people === 1;
       if (st.people > 1) chips(document.getElementById('oPeople'), (st.people === 4 && (st.id === 'real' || st.id === 'cart') ? [1, 2, 3, 4, 5] : [1, 2, 3, 4]).slice(0, st.people + (st.id === 'real' || st.id === 'cart' ? 1 : 0)).map(function (n) { return { v: n, t: n === 5 ? '5 і більше' : String(n) }; }), ppl, function (v) { ppl = v; render(); });
       document.getElementById('oSizeBox').hidden = !!st.globe;
-      if (!st.globe) chips(document.getElementById('oSize'), zs.map(function (z) { return { v: z, t: z === 99 ? 'Більше 25 см' : z + ' см' }; }), size, function (v) { size = v; render(); });
+      if (!st.globe) chips(document.getElementById('oSize'), zs.map(function (z) { return { v: z, t: z === 99 ? 'Більше 25 см' : z === POPULAR_SIZE ? z + ' см · 🔥 хіт' : z + ' см' }; }), size, function (v) { size = v; render(); });
       document.getElementById('oExtraBox').hidden = !st.globe;
       if (st.globe) {
         var ex = document.getElementById('oExtra'); ex.innerHTML = '';
@@ -442,7 +443,7 @@
       return window.SiteViz ? window.SiteViz({ style: S.id, n: n, opts: { pose: on('pose'), stand: on('stand') || (S.globe && stand), light: S.globe && light, items: on('items'), pet: on('pet'), decor: on('decor'), car: on('car') } }) : '';
     }
     window.SiteCalc = { ixLabels: ixLabels, ixChips: ixChips, ixAny: ixAny, viz: viz, STYLES: STYLES, priceOf: priceOf, quote: quote, qHtml: qHtml, qNote: qNote, stdDays: STD_DAYS, polyOk: polyOk, regular: regular, promoLive: function () { return promoLive; }, state: function () { return { id: st.id, ppl: ppl, size: size, stand: xStand, light: xLight, mat: mat, term: term, date: date, indiv: indiv, ix: ix }; } };
-    var st = STYLES[0], ppl = 1, size = 10, mat = 'plastic', term = 'std', date = '', indiv = false, ix = {};
+    var st = STYLES[0], ppl = 1, size = POPULAR_SIZE, mat = 'plastic', term = 'std', date = '', indiv = false, ix = {};
     var elS = document.getElementById('cStyle'), elP = document.getElementById('cPeople'), elZ = document.getElementById('cSize');
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
     function sizes() { return st.globe ? [0] : (st.single ? Object.keys(st.single).map(Number) : st.sizes).concat([99]); }
@@ -464,7 +465,7 @@
       chips(elS, STYLES.map(function (s) { return { v: s.id, t: s.name }; }), st.id, function (v) { st = STYLES.filter(function (s) { return s.id === v; })[0]; render(); });
       document.getElementById('cPeopleBox').hidden = st.people === 1;
       if (st.people > 1) chips(elP, (st.people === 4 && (st.id === 'real' || st.id === 'cart') ? [1, 2, 3, 4, 5] : [1, 2, 3, 4]).slice(0, st.people + (st.id === 'real' || st.id === 'cart' ? 1 : 0)).map(function (n) { return { v: n, t: n === 5 ? '5 і більше' : String(n) }; }), ppl, function (v) { ppl = v; render(); });
-      chips(elZ, zs.map(function (z) { return { v: z, t: z === 99 ? 'Більше 25 см' : z + ' см' }; }), size, function (v) { size = v; render(); });
+      chips(elZ, zs.map(function (z) { return { v: z, t: z === 99 ? 'Більше 25 см' : z === POPULAR_SIZE ? z + ' см · 🔥 хіт' : z + ' см' }; }), size, function (v) { size = v; render(); });
       document.getElementById('cMatBox').hidden = !!st.globe;
       var onlyPoly = !st.globe && size < PLASTIC_MIN; if (onlyPoly) mat = 'poly';
       document.getElementById('cMatHint').hidden = !onlyPoly;
@@ -507,4 +508,16 @@
     vs.forEach(function (v) { io.observe(v); });
   })();
 
+})();
+
+// Мобільна/планшетна версія: схема вибору в модальному вікні стоїть зверху першої колонки (біля полів), на комп'ютері: у правій колонці
+(function () {
+  var mq = window.matchMedia('(max-width:899px)');
+  function place() {
+    var w = document.querySelector('.vizwrap'), cols = document.querySelectorAll('.ocols > .ocol');
+    if (!w || cols.length < 2) return;
+    if (mq.matches) cols[0].insertBefore(w, cols[0].firstChild); else cols[1].insertBefore(w, cols[1].firstChild);
+  }
+  if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
+  place();
 })();

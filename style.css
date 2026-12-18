@@ -365,3 +365,33 @@ body,.sub,.cards span,.steps p,details p{color:#1f3248}
 #calc .cphoto img{max-height:300px;margin-top:10px}
 #calc .cphoto .vizsvg{max-height:220px}
 @media(min-width:900px){#calc .cwide>.cphoto img{max-height:360px}#calc .cphoto .vizsvg{max-height:230px}}
+
+.popn{margin:6px 0 0}
+/* ===== Мобільна версія (18.12.2026) ===== */
+@media(max-width:899px){
+  .stk{position:static}                       /* акція прокручується разом зі сторінкою, не займає екран */
+  .top{position:static;padding:8px 10px}
+  .brand .bt{display:none}                     /* назва не наїжджає на вибір мови */
+  .brand img{width:40px;height:40px}
+  .lang{margin:0 6px 0 auto}
+  .lcur{padding:4px 8px;min-height:36px}
+  .top-link{padding:8px 12px;font-size:14px}
+  .nav{position:sticky;top:0;z-index:6}
+  /* схема вибору: маленька, збоку, прилипає при прокручуванні */
+  #calc .cwide{display:grid;grid-template-columns:minmax(0,1fr) 104px;column-gap:10px;align-items:start}
+  #calc .cwide>*{grid-column:1}
+  #calc .cwide>h2,#calc .cwide>.sub:first-of-type,#calc .cwide>.btn,#calc .cwide>.warn,#calc .cwide>p:last-child{grid-column:1/-1}
+  #calc .cwide>.cphoto{grid-column:2;grid-row:3/14;width:auto;margin:0;padding:4px;position:sticky;top:52px;z-index:4;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:14px}
+  #calc .cphoto img,#calc .cphoto .vizc{display:none}
+  #calc .cphoto .viz{margin:0;padding:2px}
+  #calc .cphoto .vizsvg{max-height:170px}
+  .ocols>.ocol:first-child{display:grid;grid-template-columns:minmax(0,1fr) 96px;column-gap:8px;align-items:start}
+  .ocols>.ocol:first-child>*{grid-column:1}
+  .ocols>.ocol:first-child>.vizwrap{grid-column:2;grid-row:1/12;margin:0;position:sticky;top:6px;z-index:4;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:14px;padding:4px}
+  .vizwrap .vizc{display:none}
+  .vizwrap .vizsvg{max-height:150px}
+  .indivcard,.cres,.cg:has(#cDate){clear:none}
+}
+
+#calc{overflow:clip}
+@media(max-width:899px){.cres{flex-wrap:wrap;gap:4px 10px}.cres b{font-size:26px}}

@@ -7,6 +7,8 @@
   var NAMES = { uk: 'Українська', en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français', pt: 'Português' };
   var FLAG = { uk: 'ua', en: 'gb', es: 'es', de: 'de', fr: 'fr', pt: 'pt' };
   var D = {
+    "15 см · 🔥 хіт": ["15 cm · 🔥 top pick", "15 cm · 🔥 el favorito", "15 cm · 🔥 Favorit", "15 cm · 🔥 favori", "15 cm · 🔥 o preferido"],
+    "🔥 Найчастіше замовляють 15 см: понад дві третини наших замовлень.": ["🔥 15 cm is ordered most often: over two thirds of our orders.", "🔥 Lo más pedido es 15 cm: más de dos tercios de nuestros pedidos.", "🔥 Am häufigsten wird 15 cm bestellt: über zwei Drittel unserer Bestellungen.", "🔥 Le plus commandé : 15 cm, plus des deux tiers de nos commandes.", "🔥 O mais encomendado é 15 cm: mais de dois terços das nossas encomendas."],
     "Більше 25 см": ["Over 25 cm", "Más de 25 cm", "Über 25 cm", "Plus de 25 cm", "Mais de 25 cm"],
     "5 і більше": ["5 or more", "5 o más", "5 oder mehr", "5 ou plus", "5 ou mais"],
     "Розмір понад 25 см або 5 і більше людей: вартість рахуємо індивідуально після перегляду фото.": ["Size over 25 cm or 5 or more people: we calculate the price individually after viewing the photo.", "Tamaño de más de 25 cm o 5 o más personas: calculamos el precio individualmente tras ver la foto.", "Größe über 25 cm oder 5 und mehr Personen: Wir kalkulieren den Preis individuell nach Ansicht des Fotos.", "Taille de plus de 25 cm ou 5 personnes ou plus : nous calculons le prix individuellement après avoir vu la photo.", "Tamanho acima de 25 cm ou 5 ou mais pessoas: calculamos o preço individualmente depois de vermos a foto."],
