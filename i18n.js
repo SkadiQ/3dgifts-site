@@ -7,6 +7,14 @@
   var NAMES = { uk: 'Українська', en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français', pt: 'Português' };
   var FLAG = { uk: 'ua', en: 'gb', es: 'es', de: 'de', fr: 'fr', pt: 'pt' };
   var D = {
+    "Найменування отримувача:": ["Recipient name:", "Nombre del beneficiario:", "Name des Empfängers:", "Nom du bénéficiaire :", "Nome do beneficiário:"],
+    "Рахунок (IBAN):": ["Account (IBAN):", "Cuenta (IBAN):", "Konto (IBAN):", "Compte (IBAN) :", "Conta (IBAN):"],
+    "Код отримувача:": ["Recipient tax code:", "Código fiscal del beneficiario:", "Steuernummer des Empfängers:", "Code fiscal du bénéficiaire :", "Código fiscal do beneficiário:"],
+    "Банк:": ["Bank:", "Banco:", "Bank:", "Banque :", "Banco:"],
+    "Призначення:": ["Purpose:", "Concepto:", "Verwendungszweck:", "Motif :", "Finalidade:"],
+    ", замовлення": [", order", ", pedido", ", Bestellung", ", commande", ", encomenda"],
+    "Оплата означає згоду з": ["Payment means you agree to the", "El pago implica la aceptación de los", "Die Zahlung bedeutet Ihr Einverständnis mit den", "Le paiement vaut acceptation des", "O pagamento implica a aceitação dos"],
+    "Умовами використання та покупки": ["Terms of use and purchase", "Términos de uso y compra", "Nutzungs- und Kaufbedingungen", "Conditions d’utilisation et d’achat", "Termos de utilização e compra"],
     "Нік або посилання (для Telegram, Instagram, Facebook чи Threads)": ["Nickname or link (for Telegram, Instagram, Facebook or Threads)", "Usuario o enlace (para Telegram, Instagram, Facebook o Threads)", "Nutzername oder Link (für Telegram, Instagram, Facebook oder Threads)", "Pseudo ou lien (pour Telegram, Instagram, Facebook ou Threads)", "Utilizador ou link (para Telegram, Instagram, Facebook ou Threads)"],
     "Почніть вводити назву й оберіть зі списку": ["Start typing the name and pick from the list", "Empieza a escribir el nombre y elige de la lista", "Beginnen Sie mit dem Namen und wählen Sie aus der Liste", "Commencez à saisir le nom et choisissez dans la liste", "Comece a escrever o nome e escolha da lista"],
     "Введіть номер і оберіть зі списку": ["Enter the number and pick from the list", "Escribe el número y elige de la lista", "Nummer eingeben und aus der Liste wählen", "Saisissez le numéro et choisissez dans la liste", "Escreva o número e escolha da lista"],

@@ -3,8 +3,8 @@
   // ---- Налаштування ----
   var GA_ID = 'G-XXXXXXXXXX'; // TODO власник: вставити ID Google Analytics 4 (поки заглушка, GA не вантажиться)
   var FORM_URL = 'https://script.google.com/macros/s/AKfycbztxlCZhoRxZN408sS3SX6DHCFq-3n9JrgBa1M7x_sb9AqTzTX0PVbanK-LS7JY7Hyx/exec';
-  // Реквізити для оплати на сайті. ПОРОЖНІ, поки власник не надасть: тоді блок «Оплатити зараз» не показується.
-  var PAY = { name: '', card: '', iban: '' };
+  // Реквізити для оплати на сайті (надала власниця 18.12.2026, дозволила показувати).
+  var PAY = { name: 'ФОП Франко Олена Сергіївна', code: '3606506545', iban: 'UA223052990000026005030148402', bank: 'АТ КБ «ПРИВАТБАНК»', purpose: 'оплата за виріб з пластмас', card: '' };
   var FORM_KEY = 'sf_aa4045df531c7e7d27e92595'; // публічний ключ форми (не секрет)
   var PAIRS = 8, REVIEWS = 6;
 
@@ -378,6 +378,7 @@
       document.getElementById('payCardNum').textContent = PAY.card; document.getElementById('payCardRow').hidden = !PAY.card;
       document.getElementById('payIban').textContent = PAY.iban; document.getElementById('payIbanRow').hidden = !PAY.iban;
       document.getElementById('payRef').textContent = id;
+      document.getElementById('payCode').textContent = PAY.code; document.getElementById('payBank').textContent = PAY.bank; document.getElementById('payPurpose').textContent = PAY.purpose;
     }
     document.getElementById('payNow').addEventListener('click', function () { document.getElementById('payCard').hidden = false; document.getElementById('payLaterTxt').hidden = true; track('click_pay_now'); });
     document.getElementById('payLater').addEventListener('click', function () { document.getElementById('payCard').hidden = true; document.getElementById('payLaterTxt').hidden = false; track('click_pay_later'); });

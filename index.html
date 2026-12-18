@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=36">
 </head>
 <body id="top">
 
@@ -257,10 +257,13 @@
         <div class="paycard" id="payCard" hidden>
           <b>Реквізити для оплати</b>
           <p>Сума до сплати: <b id="payAmt"></b></p>
-          <p>Отримувач: <span id="payName"></span></p>
-          <p id="payCardRow">Картка: <b id="payCardNum"></b> <button class="btn-copy" type="button" data-copy="payCardNum">Копіювати</button></p>
-          <p id="payIbanRow">IBAN: <b id="payIban"></b> <button class="btn-copy" type="button" data-copy="payIban">Копіювати</button></p>
-          <p>Призначення платежу: замовлення <b id="payRef"></b></p>
+          <p>Найменування отримувача: <span id="payName"></span></p>
+          <p id="payCardRow" hidden>Картка: <b id="payCardNum"></b></p>
+          <p>Код отримувача: <b id="payCode"></b></p>
+          <p id="payIbanRow">Рахунок (IBAN): <b id="payIban"></b> <button class="btn-copy" type="button" data-copy="payIban">Копіювати</button></p>
+          <p>Банк: <span id="payBank"></span></p>
+          <p>Призначення: <span id="payPurpose"></span>, замовлення <b id="payRef"></b></p>
+          <p class="sub small">Оплата означає згоду з <a href="oferta.html" target="_blank" rel="noopener">Умовами використання та покупки</a>.</p>
           <p class="sub small">Після оплати надішліть скрін у Telegram або Instagram і назвіть номер замовлення, ми одразу почнемо роботу.</p>
         </div>
       </div>
@@ -279,7 +282,7 @@
 </div>
 
 <script src="viz.js?v=9"></script>
-<script src="i18n.js?v=35"></script>
-<script src="app.js?v=35"></script>
+<script src="i18n.js?v=36"></script>
+<script src="app.js?v=36"></script>
 </body>
 </html>
