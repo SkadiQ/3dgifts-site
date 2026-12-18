@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260"><rect width="200" height="260" rx="14" fill="#f3ece9"/><rect x="40" y="170" width="90" height="14" rx="5" fill="#9a8b7a"/><rect x="44" y="184" width="10" height="56" fill="#9a8b7a"/><rect x="116" y="184" width="10" height="56" fill="#9a8b7a"/><circle cx="82" cy="78" r="20" fill="#14588A"/><path d="M60 106h44l8 64h-60z" fill="#3A9E9A"/><path d="M62 168h74l18 48h-14l-12-30H62z" fill="#3A9E9A"/><rect x="2" y="2" width="196" height="256" rx="13" fill="none" stroke="#c0392b" stroke-width="4"/><circle cx="168" cy="32" r="18" fill="#c0392b"/><path d="M159 23l18 18M177 23l-18 18" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260"><rect width="200" height="260" rx="14" fill="#f3ece9"/>
+<!-- ялинка (декор) -->
+<path d="M166 120l-22 40h14l-20 34h56l-20-34h14z" fill="#2f8a4f"/><rect x="161" y="194" width="10" height="16" fill="#7a5a3a"/><circle cx="166" cy="116" r="5" fill="#E6C76E"/>
+<!-- підлога -->
+<rect x="10" y="226" width="180" height="6" rx="3" fill="#d8cbbd"/>
+<!-- диван -->
+<rect x="22" y="168" width="106" height="16" rx="6" fill="#9a8b7a"/><rect x="22" y="132" width="16" height="52" rx="6" fill="#9a8b7a"/><rect x="30" y="184" width="10" height="42" fill="#9a8b7a"/><rect x="110" y="184" width="10" height="42" fill="#9a8b7a"/>
+<!-- людина -->
+<circle cx="76" cy="76" r="20" fill="#14588A"/><path d="M54 104h44l8 64H46z" fill="#3A9E9A"/><path d="M52 166h72l16 52h-14l-12-34H52z" fill="#3A9E9A"/>
+<!-- собачка -->
+<ellipse cx="146" cy="214" rx="20" ry="11" fill="#c28b4e"/><circle cx="168" cy="200" r="10" fill="#c28b4e"/><path d="M162 190l-4 10 8-2zM174 190l6 8-8 2z" fill="#9c6a35"/><rect x="132" y="218" width="6" height="12" rx="2" fill="#c28b4e"/><rect x="150" y="218" width="6" height="12" rx="2" fill="#c28b4e"/><path d="M126 210q-10-8-6-16" fill="none" stroke="#c28b4e" stroke-width="5" stroke-linecap="round"/><circle cx="171" cy="198" r="1.8" fill="#2b1d10"/>
+<!-- рамка -->
+<rect x="2" y="2" width="196" height="256" rx="13" fill="none" stroke="#c0392b" stroke-width="4"/><circle cx="168" cy="32" r="18" fill="#c0392b"/><path d="M159 23l18 18M177 23l-18 18" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
