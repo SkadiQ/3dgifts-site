@@ -9,6 +9,10 @@
   // ---- Валюти: гривня, євро, долар. Ціни в боті й у замовленні ЗАВЖДИ в гривнях; євро/долар лише показ «орієнтовно». ----
   // Курс береться з відкритого API НБУ при відкритті сторінки (кеш на добу); запасний курс нижче на випадок, якщо НБУ не відповість.
   var RATES = { EUR: 48.43, USD: 45.25 }; // запасний курс (НБУ, 18.12.2026): скільки гривень за 1 одиницю
+  // Захист від падіння ціни у валюті: якщо гривня слабшає (курс НБУ вище за межу), ціна в €/$ НЕ падає нижче рівня на момент межі.
+  // Ефективний курс = мінімум(курс НБУ, межа). Межі — курс на 18.12.2026; власник може змінити тут.
+  var RATE_CAP = { EUR: 48.43, USD: 45.25 };
+  function eff(c) { return Math.min(RATES[c], RATE_CAP[c]); }
   var CUR = window.langCurrency ? window.langCurrency() : 'UAH'; // валюта залежить від мови: uk = грн, en = $, es/de/fr/pt = €
   try { var rc = JSON.parse(localStorage.getItem('rates') || 'null'); if (rc && rc.day === new Date().toISOString().slice(0, 10) && rc.EUR > 0 && rc.USD > 0) { RATES.EUR = rc.EUR; RATES.USD = rc.USD; } else if (CUR !== 'UAH' || true) {
     Promise.all(['EUR', 'USD'].map(function (c) { return fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=' + c + '&json').then(function (r) { return r.json(); }).then(function (j) { return j[0].rate; }); }))
@@ -18,13 +22,13 @@
         if (CUR !== 'UAH' && !sessionStorage.getItem('rr')) { sessionStorage.setItem('rr', '1'); location.reload(); } // перемалювати ціни за свіжим курсом (один раз)
       }).catch(function () {});
   } } catch (eR) {}
-  function curNote() { if (CUR === 'UAH') return ''; var sy = CUR === 'EUR' ? '€' : '$'; return ' Ціни в ' + sy + ' орієнтовні, за курсом НБУ (1 ' + sy + ' = ' + RATES[CUR].toFixed(2).replace('.', ',') + ' грн). Рахунок виставляємо в гривнях.'; }
+  function curNote() { if (CUR === 'UAH') return ''; var sy = CUR === 'EUR' ? '€' : '$'; return ' Ціни в ' + sy + ' орієнтовні, за розрахунковим курсом (1 ' + sy + ' = ' + eff(CUR).toFixed(2).replace('.', ',') + ' грн). Рахунок виставляємо в гривнях.'; }
   function setNote(el, a, b) { el.textContent = ''; el.appendChild(document.createTextNode(a || '')); if (b) el.appendChild(document.createTextNode(b)); } // два текстові вузли: кожен перекладається окремо
   function grp(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
-  function conv(n) { return CUR === 'UAH' ? n : Math.round(n / RATES[CUR]); }
+  function conv(n) { return CUR === 'UAH' ? n : Math.round(n / eff(CUR)); }
   function money(n) { return CUR === 'UAH' ? grp(n) + ' грн' : '≈\u00a0' + (CUR === 'EUR' ? '€' : '$') + grp(conv(n)); }
   function moneyNum(n) { return CUR === 'UAH' ? grp(n) : money(n); }
-  window.Money = { set: setNote, note: curNote, cur: function () { return CUR; }, money: money, num: moneyNum, rate: function () { return RATES; } };
+  window.Money = { set: setNote, note: curNote, cur: function () { return CUR; }, money: money, num: moneyNum, rate: function () { return { EUR: eff('EUR'), USD: eff('USD') }; } };
   var STD_DAYS = 21;        // стандартний термін виготовлення: 2–3 тижні; на дату раніше за це = термінове
   var URGENT_PCT = null;    // TODO власник: доплата за терміновість у %, напр. 20. Поки null: на термінову дату сайт пише «доплату назвемо після фото»
 
