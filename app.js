@@ -214,7 +214,7 @@
     var box = document.getElementById('order'), form = document.getElementById('orderForm'), msg = document.getElementById('oMsg');
     var next = document.getElementById('oNext'), back = document.getElementById('oBack'), steps = [].slice.call(form.querySelectorAll('.ostep'));
     var pills = [].slice.call(document.querySelectorAll('#oSteps li')), thumbs = document.getElementById('oThumbs'), files = document.getElementById('oFiles');
-    var C, st, ppl = 1, size = 10, mat = 'plastic', term = 'std', date = '', indiv = false, xS = false, xL = false, step = 0, photos = [], t0 = 0, sending = false;
+    var C, st, ppl = 1, size = 10, mat = 'plastic', term = 'std', date = '', indiv = false, ix = {}, xS = false, xL = false, step = 0, photos = [], t0 = 0, sending = false;
     var LS = 'order_draft_v1';
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
     function showPrice() { return !document.getElementById('calc').hidden; }
@@ -225,7 +225,7 @@
       var t = st.name + (st.people > 1 ? ', ' + ppl + ' ' + (ppl === 1 ? 'людина' : ppl < 5 ? 'людини' : 'людей') : '') + (st.globe ? '' : ', ' + size + ' см') + (st.globe ? ' (пластик)' : (mat === 'poly' ? ', фотополімер' : ', пластик'));
       if (st.globe) t += (xS ? ', унікальна підставка' : '') + (xL ? ', підсвітка' : '');
       t += term === 'date' && date ? '; на дату ' + date.split('-').reverse().join('.') : '; стандартний термін';
-      if (indiv) t += '; ІНДИВІДУАЛЬНА ПОЗА/ДЕКОР: ' + ((document.getElementById('oIndivText').value || '').replace(/\s+/g, ' ').trim() || 'не описано') + ' (індивідуальний прорахунок)';
+      if (indiv) t += '; ІНДИВІДУАЛЬНО (' + C.ixLabels(ix).join(', ') + '): ' + ((document.getElementById('oIndivText').value || '').replace(/\s+/g, ' ').trim() || 'не описано') + ' (індивідуальний прорахунок)';
       return t;
     }
     function chips(el, items, cur, pick) {
@@ -261,7 +261,8 @@
       chips(document.getElementById('oTerm'), [{ v: 'std', t: 'Стандартний термін (2–3 тижні)' }, { v: 'date', t: 'На конкретну дату' }], term, function (v) { term = v; render(); });
       var dEl = document.getElementById('oDate'); dEl.hidden = term !== 'date';
       var mn = new Date(); mn.setDate(mn.getDate() + 3); dEl.min = mn.toISOString().slice(0, 10); if (dEl.value !== date) dEl.value = date;
-      var iB = document.getElementById('oIndiv'); iB.classList.toggle('on', indiv); iB.setAttribute('aria-checked', indiv); document.getElementById('oIndivBox').hidden = !indiv;
+      C.ixChips(document.getElementById('oIndiv'), ix, !!st.globe, function () { render(); }); indiv = C.ixAny(ix, !!st.globe); document.getElementById('oIndivBox').hidden = !indiv;
+      document.getElementById('oViz').innerHTML = C.viz(st, ppl, ix, xS);
       var pb = document.getElementById('oPriceBox'); pb.hidden = !showPrice();
       document.getElementById('oPrice').innerHTML = priceTxt();
       Money.set(document.getElementById('oNote'), (showPrice() ? C.qNote(quote()) : '') || 'Точну вартість підтвердимо після перегляду фото.', showPrice() ? Money.note() : '');
@@ -328,12 +329,11 @@
         .then(function () { drawThumbs(); msg.textContent = ''; });
     });
     document.getElementById('oDate').addEventListener('change', function () { date = this.value; render(); });
-    document.getElementById('oIndiv').addEventListener('click', function () { indiv = !indiv; render(); });
     form.other.addEventListener('change', function () { document.getElementById('oRecvBox').hidden = !form.other.checked; });
     function open(fromCalc) {
       C = window.SiteCalc; if (!C) return;
       var s0 = C.state(); st = C.STYLES.filter(function (x) { return x.id === s0.id; })[0] || C.STYLES[0];
-      if (fromCalc) { ppl = s0.ppl; size = s0.size; xS = s0.stand; xL = s0.light; mat = s0.mat; term = s0.term; date = s0.date; indiv = s0.indiv; }
+      if (fromCalc) { ppl = s0.ppl; size = s0.size; xS = s0.stand; xL = s0.light; mat = s0.mat; term = s0.term; date = s0.date; ix = JSON.parse(JSON.stringify(s0.ix || {})); }
       render(); go(0); box.hidden = false; t0 = Date.now(); document.body.style.overflow = 'hidden'; track('order_open');
     }
     function close() { box.hidden = true; document.body.style.overflow = ''; }
@@ -389,7 +389,7 @@
       { id: 'funko', name: 'Funko Pop', single: { 5: 1500, 10: 2000, 15: 2500, 20: 4000, 25: 6000 }, people: 1, img: 'style-funko.webp' },
       { id: 'pet', name: 'Улюбленець', prices: { 5: [1500, 2500, 3500, 4500], 10: [2000, 3000, 4500, 6000], 15: [2500, 5000, 7500, 10000], 20: [4000, 8000, 12000, 16000], 25: [6000, 12000, 18000, 24000] }, sizes: [5, 10, 15, 20, 25], people: 4, pets: true, img: 'style-animal.webp' },
       { id: 'car', name: 'Авто', single: { 10: 3000, 15: 4000, 20: 6000, 25: 9000 }, people: 1, img: 'style-car.webp' },
-      { id: 'globe', name: 'Снігова куля', globe: true, people: 2, img: 'work-6.webp' }
+      { id: 'globe', name: 'Снігова куля', globe: true, people: 3, img: 'work-6.webp' }
     ];
     var xStand = false, xLight = false;
     var POLY = { 10: 2250, 15: 3000, 20: 4500, 25: 6000 }; // фотополімер, реалістична, 1 людина (Знания/Цены.md)
@@ -420,8 +420,23 @@
       if (q.kind === 'urgent') return 'У ціну включено доплату за термінове виготовлення (+' + URGENT_PCT + '%).';
       return '';
     }
-    window.SiteCalc = { STYLES: STYLES, priceOf: priceOf, quote: quote, qHtml: qHtml, qNote: qNote, stdDays: STD_DAYS, polyOk: polyOk, regular: regular, promoLive: function () { return promoLive; }, state: function () { return { id: st.id, ppl: ppl, size: size, stand: xStand, light: xLight, mat: mat, term: term, date: date, indiv: indiv }; } };
-    var st = STYLES[0], ppl = 1, size = 10, mat = 'plastic', term = 'std', date = '', indiv = false;
+    var IXL = { pose: 'Нестандартна поза', stand: 'Унікальна підставка', items: 'Додаткові предмети на фігурці', pet: 'Домашній улюбленець', decor: 'Декор' };
+    function ixKeys(globe) { return Object.keys(IXL).filter(function (k) { return !(globe && k === 'stand'); }); }
+    function ixAny(ix, globe) { return ixKeys(globe).some(function (k) { return ix[k]; }); }
+    function ixLabels(ix) { return Object.keys(IXL).filter(function (k) { return ix[k]; }).map(function (k) { return IXL[k]; }); }
+    function ixChips(box, ix, globe, cb) {
+      box.innerHTML = '';
+      ixKeys(globe).forEach(function (k) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'chipb' + (ix[k] ? ' on' : ''); b.textContent = IXL[k];
+        b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', ix[k] ? 'true' : 'false');
+        b.addEventListener('click', function () { ix[k] = !ix[k]; cb(); }); box.appendChild(b);
+      });
+    }
+    function viz(S, n, ix, stand) {
+      return window.SiteViz ? window.SiteViz({ style: S.id, n: n, opts: { pose: ix.pose, stand: ix.stand || stand, items: ix.items, pet: ix.pet, decor: ix.decor } }) : '';
+    }
+    window.SiteCalc = { ixLabels: ixLabels, ixChips: ixChips, ixAny: ixAny, viz: viz, STYLES: STYLES, priceOf: priceOf, quote: quote, qHtml: qHtml, qNote: qNote, stdDays: STD_DAYS, polyOk: polyOk, regular: regular, promoLive: function () { return promoLive; }, state: function () { return { id: st.id, ppl: ppl, size: size, stand: xStand, light: xLight, mat: mat, term: term, date: date, indiv: indiv, ix: ix }; } };
+    var st = STYLES[0], ppl = 1, size = 10, mat = 'plastic', term = 'std', date = '', indiv = false, ix = {};
     var elS = document.getElementById('cStyle'), elP = document.getElementById('cPeople'), elZ = document.getElementById('cSize');
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
     function sizes() { return st.globe ? [0] : st.single ? Object.keys(st.single).map(Number) : st.sizes; }
@@ -451,14 +466,14 @@
       chips(document.getElementById('cTerm'), [{ v: 'std', t: 'Стандартний термін (2–3 тижні)' }, { v: 'date', t: 'На конкретну дату' }], term, function (v) { term = v; render(); });
       var dEl = document.getElementById('cDate'); dEl.hidden = term !== 'date';
       var mn = new Date(); mn.setDate(mn.getDate() + 3); dEl.min = mn.toISOString().slice(0, 10); if (dEl.value !== date) dEl.value = date;
-      var iB = document.getElementById('cIndiv'); iB.classList.toggle('on', indiv); iB.setAttribute('aria-checked', indiv);
+      ixChips(document.getElementById('cIndiv'), ix, !!st.globe, render); indiv = ixAny(ix, !!st.globe);
+      document.getElementById('cViz').innerHTML = viz(st, ppl, ix, xStand);
       var q = quote(st, ppl, size, xStand, xLight, mat, term, date, indiv);
       document.getElementById('cPrice').innerHTML = qHtml(q);
-      var nt = qNote(q) || (st.globe ? 'Снігова куля: до 2 людей у кулі. Фігурки пластикові.' : (st.pets && ppl > 1 ? 'Для кількох улюбленців вказано ціну за кількість фігурок.' : ''));
+      var nt = qNote(q) || (st.globe ? 'Снігова куля: до 3 людей у кулі, +1\u00a0500 грн за кожну наступну людину. Фігурки пластикові.' : (st.pets && ppl > 1 ? 'Для кількох улюбленців вказано ціну за кількість фігурок.' : ''));
       Money.set(document.getElementById('cNote'), nt, Money.note());
     }
     document.getElementById('cDate').addEventListener('change', function () { date = this.value; render(); });
-    document.getElementById('cIndiv').addEventListener('click', function () { indiv = !indiv; render(); });
     render();
     var nav = document.getElementById('navReviews');
     if (!document.getElementById('reviews') && nav) nav.remove();
