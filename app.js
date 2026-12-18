@@ -251,7 +251,7 @@
       document.getElementById('oPeopleBox').hidden = st.people === 1;
       if (st.people > 1) chips(document.getElementById('oPeople'), (st.people === 4 && (st.id === 'real' || st.id === 'cart') ? [1, 2, 3, 4, 5] : [1, 2, 3, 4]).slice(0, st.people + (st.id === 'real' || st.id === 'cart' ? 1 : 0)).map(function (n) { return { v: n, t: n === 5 ? '5 і більше' : String(n) }; }), ppl, function (v) { ppl = v; render(); });
       document.getElementById('oSizeBox').hidden = !!st.globe;
-      if (!st.globe) chips(document.getElementById('oSize'), zs.map(function (z) { return { v: z, t: z === 99 ? 'Більше 25 см' : z === POPULAR_SIZE ? z + ' см · 🔥 хіт' : z + ' см' }; }), size, function (v) { size = v; render(); });
+      if (!st.globe) chips(document.getElementById('oSize'), zs.map(function (z) { return { v: z, t: z === 99 ? 'Більше 25 см' : z + ' см' }; }), size, function (v) { size = v; render(); });
       document.getElementById('oExtraBox').hidden = !st.globe;
       if (st.globe) {
         var ex = document.getElementById('oExtra'); ex.innerHTML = '';
@@ -265,7 +265,7 @@
       var dEl = document.getElementById('oDate'); dEl.hidden = term !== 'date';
       var mn = new Date(); mn.setDate(mn.getDate() + 3); dEl.min = mn.toISOString().slice(0, 10); if (dEl.value !== date) dEl.value = date;
       C.ixChips(document.getElementById('oIndiv'), ix, st.id, function () { render(); }); indiv = C.ixAny(ix, st.id); document.getElementById('oIndivBox').hidden = !indiv;
-      document.getElementById('oViz').innerHTML = C.viz(st, ppl, ix, xS, xL);
+      document.getElementById('oViz').innerHTML = C.viz(st, ppl, ix, xS, xL, size);
       var pb = document.getElementById('oPriceBox'); pb.hidden = !showPrice();
       document.getElementById('oPrice').innerHTML = priceTxt();
       Money.set(document.getElementById('oNote'), (showPrice() ? C.qNote(quote()) : '') || 'Точну вартість підтвердимо після перегляду фото.', showPrice() ? Money.note() : '');
@@ -396,8 +396,18 @@
     ];
     var xStand = false, xLight = false;
     var POLY = { 10: 2250, 15: 3000, 20: 4500, 25: 6000 }; // фотополімер, реалістична, 1 людина (Знания/Цены.md)
-    function polyOk(S) { return S.id === 'real'; }
-    function priceOf(S, n, z, xs, xl, mat) { if (mat === 'poly') return (polyOk(S) && n === 1) ? POLY[z] : null; return S.globe ? 4500 + (n - 1) * 1500 + (xs ? 1500 : 0) + (xl ? 1000 : 0) : S.single ? S.single[z] : S.prices[z][n - 1]; }
+    // Надбавка за фотополімер з калькулятора власника (Знания/Калькулятор-цен.md): полімер = пластик + start + step×(людей−1), step = start/2
+    var P_START = { 10: 250, 15: 500, 20: 750, 25: 1000 }, P_PET = { 5: 400, 10: 500, 15: 700, 20: 1000, 25: 1500 }, P_FUNKO = { 5: 250, 10: 250, 15: 500, 20: 750, 25: 1000 }, P_CAR = { 10: 500, 15: 700, 20: 1000, 25: 1500 };
+    function polyOk(S) { return !S.globe; }
+    function polyPrice(S, n, z) {
+      var b = S.single ? S.single[z] : S.prices[z] && S.prices[z][n - 1]; if (b == null) return null;
+      if (S.id === 'real' && n === 1 && POLY[z]) return POLY[z];
+      var add;
+      if (S.id === 'funko') add = P_FUNKO[z] * n; else if (S.id === 'car') add = P_CAR[z];
+      else { var st = (S.id === 'pet' ? P_PET : P_START)[z]; if (st == null) return null; add = st + st / 2 * (n - 1); }
+      return add == null ? null : b + add;
+    }
+    function priceOf(S, n, z, xs, xl, mat) { if (mat === 'poly') return polyPrice(S, n, z); return S.globe ? 4500 + (n - 1) * 1500 + (xs ? 1500 : 0) + (xl ? 1000 : 0) : S.single ? S.single[z] : S.prices[z][n - 1]; }
     function dayDiff(date) { var t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(date + 'T00:00:00') - t) / 864e5); }
     function quote(S, n, z, xs, xl, mat, term, date, indiv) {
       if (indiv) return { p: null, kind: 'indiv' };
@@ -438,9 +448,9 @@
         b.addEventListener('click', function () { ix[k] = !ix[k]; cb(); }); box.appendChild(b);
       });
     }
-    function viz(S, n, ix, stand, light) {
+    function viz(S, n, ix, stand, light, size) {
       var on = function (k) { return ixKeys(S.id).indexOf(k) >= 0 && ix[k]; };
-      return window.SiteViz ? window.SiteViz({ style: S.id, n: n, opts: { pose: on('pose'), stand: on('stand') || (S.globe && stand), light: S.globe && light, items: on('items'), pet: on('pet'), decor: on('decor'), car: on('car') } }) : '';
+      return window.SiteViz ? window.SiteViz({ style: S.id, n: n, size: size, opts: { pose: on('pose'), stand: on('stand') || (S.globe && stand), light: S.globe && light, items: on('items'), pet: on('pet'), decor: on('decor'), car: on('car') } }) : '';
     }
     window.SiteCalc = { ixLabels: ixLabels, ixChips: ixChips, ixAny: ixAny, viz: viz, STYLES: STYLES, priceOf: priceOf, quote: quote, qHtml: qHtml, qNote: qNote, stdDays: STD_DAYS, polyOk: polyOk, regular: regular, promoLive: function () { return promoLive; }, state: function () { return { id: st.id, ppl: ppl, size: size, stand: xStand, light: xLight, mat: mat, term: term, date: date, indiv: indiv, ix: ix }; } };
     var st = STYLES[0], ppl = 1, size = POPULAR_SIZE, mat = 'plastic', term = 'std', date = '', indiv = false, ix = {};
@@ -465,7 +475,7 @@
       chips(elS, STYLES.map(function (s) { return { v: s.id, t: s.name }; }), st.id, function (v) { st = STYLES.filter(function (s) { return s.id === v; })[0]; render(); });
       document.getElementById('cPeopleBox').hidden = st.people === 1;
       if (st.people > 1) chips(elP, (st.people === 4 && (st.id === 'real' || st.id === 'cart') ? [1, 2, 3, 4, 5] : [1, 2, 3, 4]).slice(0, st.people + (st.id === 'real' || st.id === 'cart' ? 1 : 0)).map(function (n) { return { v: n, t: n === 5 ? '5 і більше' : String(n) }; }), ppl, function (v) { ppl = v; render(); });
-      chips(elZ, zs.map(function (z) { return { v: z, t: z === 99 ? 'Більше 25 см' : z === POPULAR_SIZE ? z + ' см · 🔥 хіт' : z + ' см' }; }), size, function (v) { size = v; render(); });
+      chips(elZ, zs.map(function (z) { return { v: z, t: z === 99 ? 'Більше 25 см' : z + ' см' }; }), size, function (v) { size = v; render(); });
       document.getElementById('cMatBox').hidden = !!st.globe;
       var onlyPoly = !st.globe && size < PLASTIC_MIN; if (onlyPoly) mat = 'poly';
       document.getElementById('cMatHint').hidden = !onlyPoly;
@@ -474,7 +484,7 @@
       var dEl = document.getElementById('cDate'); dEl.hidden = term !== 'date';
       var mn = new Date(); mn.setDate(mn.getDate() + 3); dEl.min = mn.toISOString().slice(0, 10); if (dEl.value !== date) dEl.value = date;
       ixChips(document.getElementById('cIndiv'), ix, st.id, render); indiv = ixAny(ix, st.id);
-      document.getElementById('cViz').innerHTML = viz(st, ppl, ix, xStand, xLight);
+      document.getElementById('cViz').innerHTML = viz(st, ppl, ix, xStand, xLight, size);
       var q = quote(st, ppl, size, xStand, xLight, mat, term, date, indiv);
       document.getElementById('cPrice').innerHTML = qHtml(q);
       document.getElementById('pbPrice').innerHTML = qHtml(q);

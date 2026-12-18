@@ -83,13 +83,15 @@
     var pose = o.pose && !isCar && !isPet;
     var els = []; // {w, svg}
     if (o.items) els.push({ w: 34, svg: gift() });
-    if (isCar) { els.push({ w: 200, svg: car() }); if (o.car) els.push({ w: 78, h: 236, svg: person(0, false, 'real'), person: true }); }
-    else if (isPet) { for (var p = 0; p < n; p++) els.push({ w: 62, svg: (p % 2 ? dog() : cat()) }); }
-    else { for (var i = 0; i < n; i++) els.push({ w: pose ? 86 : 78, h: 236, svg: person(i, pose, variant), person: true }); if (o.car) els.push({ w: 200, svg: car() }); }
-    if (o.pet && !isPet) els.push({ w: 60, svg: (n % 2 ? dog() : cat()) });
+    if (isCar) { els.push({ w: 200, h: 100, fig: true, svg: car() }); if (o.car) els.push({ w: 78, h: 236, fig: true, svg: person(0, false, 'real'), person: true }); }
+    else if (isPet) { for (var p = 0; p < n; p++) els.push({ w: 62, h: 70, fig: true, svg: (p % 2 ? dog() : cat()) }); }
+    else { for (var i = 0; i < n; i++) els.push({ w: pose ? 86 : 78, h: 236, fig: true, svg: person(i, pose, variant), person: true }); if (o.car) els.push({ w: 200, h: 100, fig: true, svg: car() }); }
+    if (o.pet && !isPet) els.push({ w: 60, h: 70, fig: true, svg: (n % 2 ? dog() : cat()) });
     if (o.decor) els.push({ w: 50, svg: tree() });
-    var total = els.reduce(function (a, e) { return a + e.w; }, 0), maxW = globe ? 175 : 282;
-    var maxH = els.reduce(function (a, e) { return Math.max(a, e.h || 100); }, 0), sc = Math.min(globe ? .85 : 1.25, maxW / total, (globe ? 150 : 218) / maxH), baseY = globe ? 226 : 246;
+    var zcm = (!globe && v.size) ? v.size : 0, f = zcm ? (zcm === 99 ? 1.1 : 0.45 + 0.55 * (zcm - 5) / 20) : 1;
+    els.forEach(function (e) { e.f = e.fig ? f : 1; });
+    var total = els.reduce(function (a, e) { return a + e.w * e.f; }, 0), maxW = globe ? 175 : 282;
+    var maxH = els.reduce(function (a, e) { return Math.max(a, (e.h || 100) * e.f); }, 0), sc = Math.min(globe ? .85 : 1.25, maxW / total, (globe ? 150 : 218) / maxH), baseY = globe ? 226 : 246;
     var out = '<svg viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схематичний приклад" class="vizsvg">';
     out += '<defs>' + gradDefs() + '<linearGradient id="vg" x1="0" x2="1"><stop offset="0" stop-color="#B8862F"/><stop offset=".5" stop-color="#F3DC8E"/><stop offset="1" stop-color="#B8862F"/></linearGradient><radialGradient id="vglobe" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#cfe8f7" stop-opacity=".45"/><stop offset="1" stop-color="#8fc4e6" stop-opacity=".5"/></radialGradient><radialGradient id="vlight" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient></defs>';
     if (globe) {
@@ -104,15 +106,17 @@
     }
     var x = -total / 2, body = '', first = null, last = null;
     els.forEach(function (e) {
-      var cx = x + e.w / 2; body += '<g transform="translate(' + cx + ' 0)">' + e.svg + '</g>';
-      if (e.person && pose) { if (first === null) first = x; last = x + e.w; }
-      x += e.w;
+      var ew = e.w * e.f, cx = x + ew / 2; body += '<g transform="translate(' + cx + ' 0) scale(' + e.f + ')">' + e.svg + '</g>';
+      if (e.person && pose) { if (first === null) first = x; last = x + ew; }
+      x += ew;
     });
     var standW = total + 44;
     out += '<g transform="translate(160 ' + baseY + ') scale(' + sc + ')">';
     if (!globe) out += stand(standW, o.stand);
     if (pose && first !== null) out += bench(first - 4, last + 4);
-    out += body + '</g></svg>';
+    out += body + '</g>';
+    if (zcm) { var hp = 236 * f * sc, top = baseY - hp, lab = zcm === 99 ? '25+ см' : zcm + ' см'; out += '<g stroke="#14588A" stroke-width="2" fill="none"><path d="M14 ' + baseY + ' V' + top + ' M8 ' + top + ' H20 M8 ' + baseY + ' H20"/></g><text x="26" y="' + (top + hp / 2 + 5) + '" font-size="15" font-weight="700" fill="#14588A" transform="rotate(-90 26 ' + (top + hp / 2 + 5) + ')" text-anchor="middle">' + lab + '</text>'; }
+    out += '</svg>';
     return out;
   };
 })();
