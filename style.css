@@ -361,3 +361,7 @@ body,.sub,.cards span,.steps p,details p{color:#1f3248}
 #calc .cphoto .viz{margin:0 0 4px}
 #calc .cphoto img{margin-top:10px;max-height:170px}
 @media(min-width:900px){#calc .cwide>.cphoto img{max-height:200px}}
+/* фото-приклад фігурки більше (18.12.2026) */
+#calc .cphoto img{max-height:300px;margin-top:10px}
+#calc .cphoto .vizsvg{max-height:220px}
+@media(min-width:900px){#calc .cwide>.cphoto img{max-height:360px}#calc .cphoto .vizsvg{max-height:230px}}
