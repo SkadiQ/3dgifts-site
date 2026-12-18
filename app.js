@@ -30,6 +30,7 @@
   function money(n) { return CUR === 'UAH' ? grp(n) + ' грн' : '≈\u00a0' + (CUR === 'EUR' ? '€' : '$') + grp(conv(n)); }
   function moneyNum(n) { return CUR === 'UAH' ? grp(n) : money(n); }
   window.Money = { set: setNote, note: curNote, cur: function () { return CUR; }, money: money, num: moneyNum, rate: function () { return { EUR: eff('EUR'), USD: eff('USD') }; } };
+  var PLASTIC_MIN = 20;     // пластик лише від цього розміру (см); менші розміри (5, 10, 15) тільки фотополімер
   var STD_DAYS = 21;        // стандартний термін виготовлення: 2–3 тижні; на дату раніше за це = термінове
   var URGENT_PCT = null;    // TODO власник: доплата за терміновість у %, напр. 20. Поки null: на термінову дату сайт пише «доплату назвемо після фото»
 
@@ -224,7 +225,7 @@
       var t = st.name + (st.people > 1 ? ', ' + ppl + ' ' + (ppl === 1 ? 'людина' : ppl < 5 ? 'людини' : 'людей') : '') + (st.globe ? '' : ', ' + size + ' см') + (st.globe ? ' (пластик)' : (mat === 'poly' ? ', фотополімер' : ', пластик'));
       if (st.globe) t += (xS ? ', унікальна підставка' : '') + (xL ? ', підсвітка' : '');
       t += term === 'date' && date ? '; на дату ' + date.split('-').reverse().join('.') : '; стандартний термін';
-      if (indiv) t += '; СИДЯЧІ/ДОДАТКОВИЙ ДЕКОР: індивідуальний прорахунок';
+      if (indiv) t += '; ІНДИВІДУАЛЬНА ПОЗА/ДЕКОР: ' + ((document.getElementById('oIndivText').value || '').replace(/\s+/g, ' ').trim() || 'не описано') + ' (індивідуальний прорахунок)';
       return t;
     }
     function chips(el, items, cur, pick) {
@@ -241,7 +242,9 @@
       if (ppl > st.people) ppl = st.people;
       chips(document.getElementById('oStyle'), C.STYLES.map(function (x) { return { v: x.id, t: x.name }; }), st.id, function (v) { st = C.STYLES.filter(function (x) { return x.id === v; })[0]; render(); });
       document.getElementById('oMatBox').hidden = !!st.globe;
-      if (!st.globe) chips(document.getElementById('oMat'), [{ v: 'plastic', t: 'Пластик' }, { v: 'poly', t: 'Фотополімер (краща якість)' }], mat, function (v) { mat = v; render(); });
+      var onlyPoly = !st.globe && size < PLASTIC_MIN; if (onlyPoly) mat = 'poly';
+      document.getElementById('oMatHint').hidden = !onlyPoly;
+      if (!st.globe) chips(document.getElementById('oMat'), (onlyPoly ? [] : [{ v: 'plastic', t: 'Пластик' }]).concat([{ v: 'poly', t: 'Фотополімер (краща якість)' }]), mat, function (v) { mat = v; render(); });
       document.getElementById('oPeopleBox').hidden = st.people === 1;
       if (st.people > 1) chips(document.getElementById('oPeople'), [1, 2, 3, 4].slice(0, st.people).map(function (n) { return { v: n, t: String(n) }; }), ppl, function (v) { ppl = v; render(); });
       document.getElementById('oSizeBox').hidden = !!st.globe;
@@ -258,7 +261,7 @@
       chips(document.getElementById('oTerm'), [{ v: 'std', t: 'Стандартний термін (2–3 тижні)' }, { v: 'date', t: 'На конкретну дату' }], term, function (v) { term = v; render(); });
       var dEl = document.getElementById('oDate'); dEl.hidden = term !== 'date';
       var mn = new Date(); mn.setDate(mn.getDate() + 3); dEl.min = mn.toISOString().slice(0, 10); if (dEl.value !== date) dEl.value = date;
-      var iB = document.getElementById('oIndiv'); iB.classList.toggle('on', indiv); iB.setAttribute('aria-checked', indiv);
+      var iB = document.getElementById('oIndiv'); iB.classList.toggle('on', indiv); iB.setAttribute('aria-checked', indiv); document.getElementById('oIndivBox').hidden = !indiv;
       var pb = document.getElementById('oPriceBox'); pb.hidden = !showPrice();
       document.getElementById('oPrice').innerHTML = priceTxt();
       Money.set(document.getElementById('oNote'), (showPrice() ? C.qNote(quote()) : '') || 'Точну вартість підтвердимо після перегляду фото.', showPrice() ? Money.note() : '');
@@ -272,6 +275,7 @@
     function err(t) { msg.textContent = t; msg.className = 'msg err'; }
     function val() {
       var f = form;
+      if (step === 0 && indiv && !document.getElementById('oIndivText').value.trim()) { err('Опишіть бажану позу або декор.'); return false; }
       if (step === 0 && term === 'date' && !date) { err('Оберіть дату, до якої потрібна фігурка.'); return false; }
       if (step === 0 && !photos.length) { err('Додайте хоча б одне фото, з якого зробимо фігурку.'); return false; }
       if (step === 1) {
@@ -441,7 +445,9 @@
       if (st.people > 1) chips(elP, [1, 2, 3, 4].slice(0, st.people).map(function (n) { return { v: n, t: String(n) }; }), ppl, function (v) { ppl = v; render(); });
       chips(elZ, zs.map(function (z) { return { v: z, t: z + ' см' }; }), size, function (v) { size = v; render(); });
       document.getElementById('cMatBox').hidden = !!st.globe;
-      if (!st.globe) chips(document.getElementById('cMat'), [{ v: 'plastic', t: 'Пластик' }, { v: 'poly', t: 'Фотополімер (краща якість)' }], mat, function (v) { mat = v; render(); });
+      var onlyPoly = !st.globe && size < PLASTIC_MIN; if (onlyPoly) mat = 'poly';
+      document.getElementById('cMatHint').hidden = !onlyPoly;
+      if (!st.globe) chips(document.getElementById('cMat'), (onlyPoly ? [] : [{ v: 'plastic', t: 'Пластик' }]).concat([{ v: 'poly', t: 'Фотополімер (краща якість)' }]), mat, function (v) { mat = v; render(); });
       chips(document.getElementById('cTerm'), [{ v: 'std', t: 'Стандартний термін (2–3 тижні)' }, { v: 'date', t: 'На конкретну дату' }], term, function (v) { term = v; render(); });
       var dEl = document.getElementById('cDate'); dEl.hidden = term !== 'date';
       var mn = new Date(); mn.setDate(mn.getDate() + 3); dEl.min = mn.toISOString().slice(0, 10); if (dEl.value !== date) dEl.value = date;
