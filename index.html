@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 </head>
 <body id="top">
 
@@ -228,12 +228,12 @@
         <label>Ваше імʼя<input name="name" type="text" maxlength="80" autocomplete="given-name" required></label>
         <label>Номер телефону<input name="phone" type="tel" inputmode="tel" maxlength="30" autocomplete="tel" placeholder="+380 __ ___ __ __" required></label>
         <label>Де вам зручно спілкуватись
-          <select name="messenger"><option>Telegram</option><option>Instagram</option><option>Viber</option></select>
+          <select name="messenger"><option>Telegram</option><option>Instagram</option><option>Viber</option><option>WhatsApp</option><option>Facebook</option><option>Threads</option></select>
         </label>
-        <label>Нік або посилання (для Telegram чи Instagram)<input name="nick" type="text" maxlength="60" placeholder="@нік"></label>
+        <label>Нік або посилання (для Telegram, Instagram, Facebook чи Threads)<input name="nick" type="text" maxlength="60" placeholder="@нік"></label>
         <b class="oh">Доставка Новою поштою</b>
-        <label>Місто<input name="city" type="text" maxlength="80" autocomplete="address-level2" required></label>
-        <label>Відділення або поштомат (номер)<input name="branch" type="text" maxlength="120" placeholder="Наприклад: відділення №12" required></label>
+        <label>Місто<input name="city" type="text" maxlength="120" autocomplete="off" list="npCities" placeholder="Почніть вводити назву й оберіть зі списку" required><datalist id="npCities"></datalist></label>
+        <label>Відділення або поштомат (номер)<input name="branch" type="text" maxlength="160" autocomplete="off" list="npBranches" placeholder="Введіть номер і оберіть зі списку" required><datalist id="npBranches"></datalist></label>
         <label class="chk"><input type="checkbox" name="other"> <span>Отримувач інша людина</span></label>
         <label id="oRecvBox" hidden>Імʼя та телефон отримувача<input name="receiver" type="text" maxlength="120"></label>
         <label>Коментар (необовʼязково)<textarea name="comment" rows="3" maxlength="500" placeholder="Для кого подарунок, до якої дати, побажання"></textarea></label>
@@ -251,7 +251,20 @@
       <h3>Дякуємо, замовлення прийнято!</h3>
       <p class="msg ok" id="oPhotoState" role="status" hidden></p>
       <p>Номер вашого замовлення: <b id="oNum"></b></p>
-      <p class="sub">Ми перевіримо фото, підтвердимо вартість і надішлемо реквізити для оплати. Щоб не чекати, напишіть нам просто зараз і назвіть номер замовлення.</p>
+      <div id="payBox" hidden>
+        <p class="sub"><b>Як вам зручніше?</b> Можна оплатити одразу або спочатку зв’язатися з нами.</p>
+        <div class="cta"><button class="btn btn-main" type="button" id="payNow">Оплатити зараз</button><button class="btn btn-alt" type="button" id="payLater">Спочатку зв’язатися</button></div>
+        <div class="paycard" id="payCard" hidden>
+          <b>Реквізити для оплати</b>
+          <p>Сума до сплати: <b id="payAmt"></b></p>
+          <p>Отримувач: <span id="payName"></span></p>
+          <p id="payCardRow">Картка: <b id="payCardNum"></b> <button class="btn-copy" type="button" data-copy="payCardNum">Копіювати</button></p>
+          <p id="payIbanRow">IBAN: <b id="payIban"></b> <button class="btn-copy" type="button" data-copy="payIban">Копіювати</button></p>
+          <p>Призначення платежу: замовлення <b id="payRef"></b></p>
+          <p class="sub small">Після оплати надішліть скрін у Telegram або Instagram і назвіть номер замовлення, ми одразу почнемо роботу.</p>
+        </div>
+      </div>
+      <p class="sub" id="payLaterTxt">Ми перевіримо фото, підтвердимо вартість і надішлемо реквізити для оплати. Щоб не чекати, напишіть нам просто зараз і назвіть номер замовлення.</p>
       <div class="cta">
         <a class="btn btn-main" id="oTg" href="https://t.me/order_gifts3d" target="_blank" rel="noopener" data-track="click_order_done_tg">Написати в Telegram</a>
         <a class="btn btn-alt" href="https://ig.me/m/3d.gifts.prints" target="_blank" rel="noopener" data-track="click_order_done_ig">Написати в Instagram</a>
@@ -266,7 +279,7 @@
 </div>
 
 <script src="viz.js?v=9"></script>
-<script src="i18n.js?v=34"></script>
-<script src="app.js?v=34"></script>
+<script src="i18n.js?v=35"></script>
+<script src="app.js?v=35"></script>
 </body>
 </html>

@@ -3,6 +3,8 @@
   // ---- Налаштування ----
   var GA_ID = 'G-XXXXXXXXXX'; // TODO власник: вставити ID Google Analytics 4 (поки заглушка, GA не вантажиться)
   var FORM_URL = 'https://script.google.com/macros/s/AKfycbztxlCZhoRxZN408sS3SX6DHCFq-3n9JrgBa1M7x_sb9AqTzTX0PVbanK-LS7JY7Hyx/exec';
+  // Реквізити для оплати на сайті. ПОРОЖНІ, поки власник не надасть: тоді блок «Оплатити зараз» не показується.
+  var PAY = { name: '', card: '', iban: '' };
   var FORM_KEY = 'sf_aa4045df531c7e7d27e92595'; // публічний ключ форми (не секрет)
   var PAIRS = 8, REVIEWS = 6;
 
@@ -338,6 +340,50 @@
       if (fromCalc) { ppl = s0.ppl; size = s0.size; xS = s0.stand; xL = s0.light; mat = s0.mat; term = s0.term; date = s0.date; ix = JSON.parse(JSON.stringify(s0.ix || {})); }
       render(); go(0); box.hidden = false; t0 = Date.now(); document.body.style.overflow = 'hidden'; track('order_open');
     }
+    // ---- Нова пошта: підказки міст і відділень через відкритий API ----
+    var NP = 'https://api.novaposhta.ua/v2.0/json/', npRef = '', npT1, npT2;
+    function np(model, method, props) {
+      return fetch(NP, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ apiKey: '', modelName: model, calledMethod: method, methodProperties: props }) })
+        .then(function (r) { return r.json(); }).then(function (j) { return (j && j.success) ? j.data : []; });
+    }
+    function fillList(id, arr) { document.getElementById(id).innerHTML = arr.map(function (t) { return '<option value="' + esc(t) + '"></option>'; }).join(''); }
+    var cities = {};
+    form.city.addEventListener('input', function () {
+      var q = form.city.value.trim(); npRef = cities[q] || ''; if (!npRef) form.branch.value = '';
+      clearTimeout(npT1); if (q.length < 2 || cities[q]) return;
+      npT1 = setTimeout(function () {
+        np('Address', 'searchSettlements', { CityName: q, Limit: '8' }).then(function (d) {
+          var a = (d[0] && d[0].Addresses) || []; cities = {};
+          a.forEach(function (x) { if (x.DeliveryCity) cities[x.Present] = x.DeliveryCity; });
+          fillList('npCities', a.map(function (x) { return x.Present; }));
+        }).catch(function () {});
+      }, 300);
+    });
+    form.branch.addEventListener('input', function () {
+      if (!npRef) return; var q = form.branch.value.trim(); clearTimeout(npT2);
+      npT2 = setTimeout(function () {
+        np('Address', 'getWarehouses', { CityRef: npRef, FindByString: q, Limit: '30', Language: 'UA' }).then(function (d) {
+          fillList('npBranches', d.map(function (w) { return w.Description; }));
+        }).catch(function () {});
+      }, 250);
+    });
+    form.branch.addEventListener('focus', function () { if (npRef && !form.branch.value) form.branch.dispatchEvent(new Event('input')); });
+    // ---- Оплата одразу після замовлення (лише для готової ціни без індивідуальних доплат) ----
+    function setupPay(amount, id) {
+      var box2 = document.getElementById('payBox'), ok = amount > 0 && PAY.name && (PAY.card || PAY.iban);
+      box2.hidden = !ok; document.getElementById('payCard').hidden = true; document.getElementById('payLaterTxt').hidden = !!ok && false;
+      if (!ok) return;
+      document.getElementById('payAmt').textContent = amount.toLocaleString('uk-UA') + ' грн';
+      document.getElementById('payName').textContent = PAY.name;
+      document.getElementById('payCardNum').textContent = PAY.card; document.getElementById('payCardRow').hidden = !PAY.card;
+      document.getElementById('payIban').textContent = PAY.iban; document.getElementById('payIbanRow').hidden = !PAY.iban;
+      document.getElementById('payRef').textContent = id;
+    }
+    document.getElementById('payNow').addEventListener('click', function () { document.getElementById('payCard').hidden = false; document.getElementById('payLaterTxt').hidden = true; track('click_pay_now'); });
+    document.getElementById('payLater').addEventListener('click', function () { document.getElementById('payCard').hidden = true; document.getElementById('payLaterTxt').hidden = false; track('click_pay_later'); });
+    [].forEach.call(document.querySelectorAll('.btn-copy'), function (b) { b.addEventListener('click', function () {
+      var t = document.getElementById(b.getAttribute('data-copy')).textContent; if (navigator.clipboard) navigator.clipboard.writeText(t.replace(/\s/g, ''));
+      b.textContent = 'Скопійовано'; setTimeout(function () { b.textContent = 'Копіювати'; }, 1500); }); });
     function close() { box.hidden = true; document.body.style.overflow = ''; }
     [].forEach.call(document.querySelectorAll('[data-order]'), function (b) { b.addEventListener('click', function (e) { e.preventDefault(); open(b.hasAttribute('data-from-calc')); }); });
     document.getElementById('orderX').addEventListener('click', close);
@@ -360,8 +406,10 @@
         .then(function (j) {
           if (!(j && j.ok)) throw new Error(j && j.error);
           track('order_submit');
+          var paySum = showPrice() ? (sum() || 0) : 0;
           form.hidden = true; document.getElementById('oSteps').hidden = true; document.getElementById('oDone').hidden = false;
           document.getElementById('oNum').textContent = j.id || '';
+          setupPay(paySum, j.id || '');
           document.getElementById('oTg').href = 'https://t.me/order_gifts3d?text=' + encodeURIComponent('Вітаю! Моє замовлення з сайту № ' + (j.id || ''));
           form.reset(); photos = []; drawThumbs();
           // фото вантажимо у фоні, щоб клієнт не чекав: по одному запиту на фото, паралельно
