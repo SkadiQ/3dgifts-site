@@ -15,9 +15,9 @@
     var cart = v === 'cart', funko = v === 'funko', girl = i % 2 === 1, k = (i === 2) ? .64 : 1;
     var H = funko ? 184 : cart ? 220 : 236, hr = funko ? 26 : cart ? 22 : 19, cy = -H + hr;
     var u = H / 236, sw = ' fill="#fff" stroke="' + LC + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
-    var sY = -H + 2 * hr + 8, hipY = -0.46 * H, hemY = -0.32 * H, ls = sit ? 12 : 0, g = '';
+    var sY = -H + 2 * hr + 8, hipY = -0.46 * H, hemY = -0.32 * H, ls = sit ? 61 : 0, g = '';
     g += '<ellipse cx="0" cy="1" rx="' + (sit ? 34 : 26) + '" ry="4" fill="rgba(0,0,0,.10)"/>';
-    if (girl && !funko) g += '<path d="M' + (-hr - 3) + ' ' + cy + ' Q' + (-hr - 8) + ' ' + (cy + 48) + ' ' + (-hr + 2) + ' ' + (sY + 14 + ls) + ' L' + (hr - 2) + ' ' + (sY + 14 + ls) + ' Q' + (hr + 8) + ' ' + (cy + 48) + ' ' + (hr + 3) + ' ' + cy + 'Z"' + sw + '/>';
+    if (girl && !funko) g += '<path d="M' + (-hr - 3) + ' ' + (cy + ls) + ' Q' + (-hr - 8) + ' ' + (cy + ls + 48) + ' ' + (-hr + 2) + ' ' + (sY + 14 + ls) + ' L' + (hr - 2) + ' ' + (sY + 14 + ls) + ' Q' + (hr + 8) + ' ' + (cy + ls + 48) + ' ' + (hr + 3) + ' ' + (cy + ls) + 'Z"' + sw + '/>';
     // ноги
     if (sit) {} else if (girl) {
       g += '<rect x="-13" y="' + hemY + '" width="9" height="' + (-hemY - 7) + '" rx="4"' + sw + '/><rect x="4" y="' + hemY + '" width="9" height="' + (-hemY - 7) + '" rx="4"' + sw + '/>';
@@ -29,8 +29,8 @@
     g += '<g transform="translate(0 ' + ls + ')">';
     var al = 0.27 * H;
     [-1, 1].forEach(function (d) { g += '<path d="M' + (d * 25) + ' ' + (sY + 4) + ' Q' + (d * 38) + ' ' + (sY + 12) + ' ' + (d * 36) + ' ' + (sY + al) + ' L' + (d * 26) + ' ' + (sY + al) + ' Q' + (d * 23) + ' ' + (sY + 22) + ' ' + (d * 19) + ' ' + (sY + 10) + 'Z"' + sw + '/><circle cx="' + (d * 31) + '" cy="' + (sY + al + 6) + '" r="5.5"' + sw + '/>'; });
-    if (girl) g += '<path d="M-22 ' + (sY + 6) + ' Q-22 ' + (sY - 2) + ' -13 ' + (sY - 2) + ' H13 Q22 ' + (sY - 2) + ' 22 ' + (sY + 6) + ' L17 ' + (-0.55 * H) + ' L' + (31 + (sit ? 4 : 0)) + ' ' + (hemY + (sit ? 26 : 0)) + ' H' + (-31 - (sit ? 4 : 0)) + ' L-17 ' + (-0.55 * H) + 'Z"' + sw + '/><path d="M-17 ' + (-0.55 * H) + ' H17" stroke="' + LC + '" stroke-width="2"/>';
-    else g += '<path d="M-27 ' + (sY + 8) + ' Q-27 ' + (sY - 3) + ' -14 ' + (sY - 3) + ' H14 Q27 ' + (sY - 3) + ' 27 ' + (sY + 8) + ' L21 ' + (hipY + (sit ? 55 : 0)) + ' H-21Z"' + sw + '/><path d="M-6 ' + (sY - 3) + ' L0 ' + (sY + 9) + ' L6 ' + (sY - 3)+ '" fill="none" stroke="' + LC + '" stroke-width="2"/>';
+    if (girl) g += '<path d="M-22 ' + (sY + 6) + ' Q-22 ' + (sY - 2) + ' -13 ' + (sY - 2) + ' H13 Q22 ' + (sY - 2) + ' 22 ' + (sY + 6) + ' L17 ' + (-0.55 * H) + ' L' + (31 + (sit ? 4 : 0)) + ' ' + (sit ? -97 : hemY) + ' H' + (-31 - (sit ? 4 : 0)) + ' L-17 ' + (-0.55 * H) + 'Z"' + sw + '/><path d="M-17 ' + (-0.55 * H) + ' H17" stroke="' + LC + '" stroke-width="2"/>';
+    else g += '<path d="M-27 ' + (sY + 8) + ' Q-27 ' + (sY - 3) + ' -14 ' + (sY - 3) + ' H14 Q27 ' + (sY - 3) + ' 27 ' + (sY + 8) + ' L21 ' + hipY + ' H-21Z"' + sw + '/><path d="M-6 ' + (sY - 3) + ' L0 ' + (sY + 9) + ' L6 ' + (sY - 3)+ '" fill="none" stroke="' + LC + '" stroke-width="2"/>';
     g += '</g>';
     if (sit) {
       g += '<rect x="-14" y="-47" width="44" height="15" rx="7"' + sw + '/><rect x="17" y="-41" width="13" height="39" rx="6"' + sw + '/><rect x="-4" y="-41" width="13" height="39" rx="6"' + sw + '/>';
