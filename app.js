@@ -228,7 +228,7 @@
       var t = st.name + (st.people > 1 ? ', ' + (ppl === 5 ? '5 і більше' : ppl) + ' ' + (ppl === 1 ? 'людина' : ppl < 5 ? 'людини' : 'людей') : '') + (st.globe ? '' : ', ' + (size === 99 ? 'понад 25 см' : size + ' см')) + (st.globe ? ' (пластик)' : (mat === 'poly' ? ', фотополімер' : ', пластик'));
       if (st.globe) t += (xS ? ', унікальна підставка' : '') + (xL ? ', підсвітка' : '');
       t += term === 'date' && date ? '; на дату ' + date.split('-').reverse().join('.') : '; стандартний термін';
-      if (indiv) t += '; ІНДИВІДУАЛЬНО (' + C.ixLabels(ix, st.id).join(', ') + '): ' + ((document.getElementById('oIndivText').value || '').replace(/\s+/g, ' ').trim() || 'не описано') + ' (індивідуальний прорахунок)';
+      if (indiv) t += '; ІНДИВІДУАЛЬНО (' + C.ixLabels(ix, st.id).join(', ') + '): ' + ((document.getElementById('oIndivText').value || '').replace(/\s+/g, ' ').trim() || 'без опису, дивіться фото') + ' (індивідуальний прорахунок)';
       return t;
     }
     function chips(el, items, cur, pick) {
@@ -279,7 +279,6 @@
     function err(t) { msg.textContent = t; msg.className = 'msg err'; }
     function val() {
       var f = form;
-      if (step === 0 && indiv && !document.getElementById('oIndivText').value.trim()) { err('Опишіть бажану позу або декор.'); return false; }
       if (step === 0 && term === 'date' && !date) { err('Оберіть дату, до якої потрібна фігурка.'); return false; }
       if (step === 0 && !photos.length) { err('Додайте хоча б одне фото, з якого зробимо фігурку.'); return false; }
       if (step === 1) {
