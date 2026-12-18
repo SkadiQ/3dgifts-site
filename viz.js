@@ -8,56 +8,53 @@
   var PANTS = ['#2b3a55', '#3b4a63', '#2b3a55', '#4a3b32'];
   var OL = '#2b3a55';
 
-  function eyes(v, hy, hw) {
-    if (v === 'cart') {
-      var e = '';
-      [-1, 1].forEach(function (d) { e += '<circle cx="' + (d * 8) + '" cy="' + hy + '" r="5.6" fill="#fff" stroke="' + OL + '" stroke-width="1.3"/><circle cx="' + (d * 8 + d * .8) + '" cy="' + (hy + .6) + '" r="3" fill="#2b1d10"/><circle cx="' + (d * 8 + d * .8 + 1) + '" cy="' + (hy - .6) + '" r="1" fill="#fff"/>'; });
-      return e + '<path d="M-6 ' + (hy + 11) + ' Q0 ' + (hy + 18) + ' 6 ' + (hy + 11) + '" fill="#a5554a" stroke="' + OL + '" stroke-width="1.2"/><circle cx="-15" cy="' + (hy + 8) + '" r="3.4" fill="#f29a9a" opacity=".65"/><circle cx="15" cy="' + (hy + 8) + '" r="3.4" fill="#f29a9a" opacity=".65"/>';
-    }
-    if (v === 'funko') {
-      return '<circle cx="-9" cy="' + hy + '" r="3.6" fill="#1f1a17"/><circle cx="9" cy="' + hy + '" r="3.6" fill="#1f1a17"/><circle cx="-8" cy="' + (hy - 1) + '" r="1.1" fill="#fff"/><circle cx="10" cy="' + (hy - 1) + '" r="1.1" fill="#fff"/><path d="M-4 ' + (hy + 10) + ' Q0 ' + (hy + 13) + ' 4 ' + (hy + 10) + '" fill="none" stroke="#a5554a" stroke-width="1.6" stroke-linecap="round"/>';
-    }
-    return '<circle cx="-6" cy="' + hy + '" r="1.9" fill="#3a2a22"/><circle cx="6" cy="' + hy + '" r="1.9" fill="#3a2a22"/><path d="M-5 ' + (hy + 7) + ' Q0 ' + (hy + 11) + ' 5 ' + (hy + 7) + '" fill="none" stroke="#a5554a" stroke-width="1.5" stroke-linecap="round"/><circle cx="-11" cy="' + (hy + 5) + '" r="2.8" fill="#f29a9a" opacity=".5"/><circle cx="11" cy="' + (hy + 5) + '" r="2.8" fill="#f29a9a" opacity=".5"/>';
+  function mixc(c, t, a) { var r = [1, 3, 5].map(function (k) { return parseInt(c.substr(k, 2), 16); }); return '#' + r.map(function (v) { var x = Math.round(v + (t - v) * a); return (x < 16 ? '0' : '') + x.toString(16); }).join(''); }
+  function gradDefs() { // радіальні градієнти «глиняного» стилю: s=шкіра, h=волосся, t=верх, b=низ
+    var s = '';
+    [['s', SKIN], ['h', HAIR], ['t', TOPS], ['b', PANTS]].forEach(function (g) {
+      g[1].forEach(function (c, k) { s += '<radialGradient id="cl' + g[0] + k + '" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="' + mixc(c, 255, .45) + '"/><stop offset=".6" stop-color="' + c + '"/><stop offset="1" stop-color="' + mixc(c, 0, .28) + '"/></radialGradient>'; });
+    });
+    return s;
   }
-
-  // персонаж; ноги на y=0, центр x=0. v: real | cart | funko
+  // «Глиняний» персонаж (варіант Б): ноги на y=0, центр x=0. v: real | cart | funko
   function person(i, sit, v) {
-    var skin = SKIN[i % 4], hair = HAIR[(i + 1) % 4], top = TOPS[i % 4], pants = PANTS[i % 4];
-    var girl = i % 2 === 1, g = '', lift = sit ? 12 : 0;
-    var cart = v === 'cart', funko = v === 'funko';
-    var ol = cart ? ' stroke="' + OL + '" stroke-width="2" stroke-linejoin="round"' : '';
-    var k = (i === 2) ? .72 : 1; // третя людина нижча (дитина)
-    var by = funko ? 24 : (cart ? 8 : 0);            // тулуб коротший у funko/cartoon
-    var headY = (funko ? -92 : cart ? -108 : -122) + lift;
-    g += '<ellipse cx="0" cy="2" rx="' + (sit ? 32 : 22) + '" ry="4" fill="rgba(0,0,0,.14)"/>';
-    if (girl && !funko) g += '<path d="M-' + (cart ? 25 : 19) + ' ' + (headY + 2) + ' Q-' + (cart ? 30 : 23) + ' ' + (headY + 36) + ' -14 ' + (headY + 38) + ' H14 Q' + (cart ? 30 : 23) + ' ' + (headY + 36) + ' ' + (cart ? 25 : 19) + ' ' + (headY + 2) + 'Z" fill="' + hair + '"' + ol + '/>';
+    var cart = v === 'cart', funko = v === 'funko', girl = i % 2 === 1, k = (i === 2) ? .64 : 1;
+    var H = funko ? 176 : cart ? 204 : 232, hr = funko ? 27 : cart ? 29 : 23, cy = -H + hr;
+    var G = function (t, n) { return 'url(#cl' + t + (n % 4) + ')'; };
+    var S = G('s', i), Hr = G('h', i + 1), T = G('t', i), B = G('b', i);
+    var sY = -H + 2 * hr + (funko ? 2 : 4), hipY = -0.45 * H, ls = sit ? 12 : 0, g = '';
+    g += '<ellipse cx="0" cy="1" rx="' + (sit ? 34 : 28) + '" ry="5" fill="rgba(0,0,0,.16)"/>';
+    if (girl && !funko) g += '<ellipse cx="0" cy="' + (cy + 8) + '" rx="' + (hr + 6) + '" ry="' + (hr + 10) + '" fill="' + Hr + '"/>';
+    // ноги
     if (sit) {
-      g += '<rect x="-14" y="-46" width="40" height="13" rx="6" fill="' + pants + '"' + ol + '/><rect x="16" y="-38" width="12" height="36" rx="5" fill="' + pants + '"' + ol + '/><ellipse cx="25" cy="-3" rx="10" ry="4.5" fill="#26201c"/>';
-      g += '<rect x="-3" y="-38" width="12" height="36" rx="5" fill="' + pants + '"' + ol + '/><ellipse cx="6" cy="-3" rx="10" ry="4.5" fill="#26201c"/>';
+      var lc = girl ? S : B;
+      g += '<rect x="-12" y="-47" width="42" height="15" rx="7.5" fill="' + (girl ? B : B) + '"/><rect x="16" y="-40" width="14" height="38" rx="7" fill="' + lc + '"/><ellipse cx="25" cy="-3" rx="12" ry="6" fill="#2b221e"/>';
+      g += '<rect x="-4" y="-40" width="14" height="38" rx="7" fill="' + lc + '"/><ellipse cx="6" cy="-3" rx="12" ry="6" fill="#2b221e"/>';
     } else if (girl) {
-      g += '<rect x="-10" y="-46" width="8" height="40" rx="4" fill="' + skin + '"' + ol + '/><rect x="2" y="-46" width="8" height="40" rx="4" fill="' + skin + '"' + ol + '/><ellipse cx="-6" cy="-3" rx="8.5" ry="4.2" fill="#26201c"/><ellipse cx="6" cy="-3" rx="8.5" ry="4.2" fill="#26201c"/>';
+      [-1, 1].forEach(function (d) { g += '<rect x="' + (d * 9 - 6) + '" y="' + (-0.32 * H) + '" width="12" height="' + (0.32 * H - 5) + '" rx="6" fill="' + S + '"/><ellipse cx="' + (d * 9) + '" cy="-4" rx="11" ry="6" fill="#3b2f2a"/>'; });
     } else {
-      g += '<rect x="-12" y="-54" width="11" height="48" rx="5" fill="' + pants + '"' + ol + '/><rect x="1" y="-54" width="11" height="48" rx="5" fill="' + pants + '"' + ol + '/><ellipse cx="-7" cy="-3" rx="9" ry="4.4" fill="#26201c"/><ellipse cx="7" cy="-3" rx="9" ry="4.4" fill="#26201c"/>';
+      [-1, 1].forEach(function (d) { g += '<rect x="' + (d * 10 - 8) + '" y="' + (hipY - 6) + '" width="16" height="' + (-hipY + 1) + '" rx="8" fill="' + B + '"/><ellipse cx="' + (d * 10) + '" cy="-4" rx="12" ry="6.5" fill="#2b221e"/>'; });
     }
-    var ty = -106 + lift + by;
-    if (girl) g += '<path d="M-17 ' + (ty + 8) + ' Q-17 ' + ty + ' -8 ' + ty + ' H8 Q17 ' + ty + ' 17 ' + (ty + 8) + ' L' + (sit ? 22 : 25) + ' ' + (sit ? -40 : -44) + ' H' + (sit ? -22 : -25) + 'Z" fill="' + top + '"' + ol + '/>';
-    else g += '<path d="M-19 ' + (ty + 12) + ' Q-19 ' + ty + ' -8 ' + ty + ' H8 Q19 ' + ty + ' 19 ' + (ty + 12) + ' L16 ' + (-50 + lift) + ' H-16Z" fill="' + top + '"' + ol + '/><path d="M-5 ' + ty + ' L0 ' + (ty + 8) + ' L5 ' + ty + 'Z" fill="rgba(255,255,255,.55)"/>';
-    var hy0 = ty - 2, hl = cart ? 34 : 40;
-    g += '<rect x="-27" y="' + hy0 + '" width="9" height="' + hl + '" rx="4.5" fill="' + top + '"' + ol + '/><circle cx="-22.5" cy="' + (hy0 + hl + 2) + '" r="' + (cart ? 6.5 : 5) + '" fill="' + skin + '"' + ol + '/>';
-    g += '<rect x="18" y="' + hy0 + '" width="9" height="' + hl + '" rx="4.5" fill="' + top + '"' + ol + '/><circle cx="22.5" cy="' + (hy0 + hl + 2) + '" r="' + (cart ? 6.5 : 5) + '" fill="' + skin + '"' + ol + '/>';
+    g += '<g transform="translate(0 ' + ls + ')">';
+    var al = 0.27 * H;
+    [-1, 1].forEach(function (d) { g += '<rect x="' + (d * 32 - 7) + '" y="' + (sY + 2) + '" width="14" height="' + al + '" rx="7" fill="' + T + '" transform="rotate(' + (-d * 5) + ' ' + (d * 30) + ' ' + (sY + 4) + ')"/><circle cx="' + (d * 36.5) + '" cy="' + (sY + al + 6) + '" r="7.5" fill="' + S + '"/>'; });
+    if (girl) g += '<path d="M-24 ' + (sY + 12) + ' Q-24 ' + sY + ' -12 ' + sY + ' H12 Q24 ' + sY + ' 24 ' + (sY + 12) + ' L36 ' + (-0.32 * H) + ' Q0 ' + (-0.32 * H + 8 + (sit ? 30 : 0)) + ' -36 ' + (-0.32 * H + (sit ? 30 : 0)) + 'Z" fill="' + T + '"/>';
+    else g += '<rect x="-26" y="' + sY + '" width="52" height="' + (hipY - sY + 14 + (sit ? 30 : 0)) + '" rx="16" fill="' + T + '"/>';
+    g += '<ellipse cx="0" cy="' + (sY - 2) + '" rx="9" ry="6" fill="' + S + '"/>';
+    g += '</g>';
     // голова
-    if (funko) {
-      g += '<rect x="-28" y="' + (headY - 25) + '" width="56" height="52" rx="12" fill="' + skin + '"/>';
-      g += '<path d="M-23 ' + (headY - 4) + ' V' + (headY - 12) + ' Q-23 ' + (headY - 26) + ' 0 ' + (headY - 26) + ' Q23 ' + (headY - 26) + ' 23 ' + (headY - 12) + ' V' + (headY - 4) + ' Q12 ' + (headY - 16) + ' 0 ' + (headY - 16) + ' Q-12 ' + (headY - 16) + ' -23 ' + (headY - 4) + 'Z" fill="' + hair + '"/>';
-      if (girl) g += '<path d="M-23 ' + (headY - 4) + ' Q-27 ' + (headY + 16) + ' -19 ' + (headY + 20) + ' L-19 ' + (headY - 2) + 'Z M23 ' + (headY - 4) + ' Q27 ' + (headY + 16) + ' 19 ' + (headY + 20) + ' L19 ' + (headY - 2) + 'Z" fill="' + hair + '"/>';
-      g += '<g transform="translate(0 0)">' + eyes('funko', headY + 1) + '</g>';
-    } else {
-      var r = cart ? 23 : 17;
-      g += '<rect x="-4" y="' + (headY + r - 4) + '" width="8" height="10" fill="' + skin + '"/>';
-      g += '<circle cx="0" cy="' + headY + '" r="' + r + '" fill="' + skin + '"' + ol + '/>';
-      g += '<path d="M' + (-r) + ' ' + (headY + 2) + ' Q' + (-r - 1) + ' ' + (headY - r - 6) + ' 0 ' + (headY - r - 5) + ' Q' + (r + 1) + ' ' + (headY - r - 6) + ' ' + r + ' ' + (headY + 2) + ' Q' + (r * .6) + ' ' + (headY - r * .5) + ' 0 ' + (headY - r * .6) + ' Q' + (-r * .6) + ' ' + (headY - r * .5) + ' ' + (-r) + ' ' + (headY + 2) + 'Z" fill="' + hair + '"' + ol + '/>';
-      g += '<g transform="translate(0 0)">' + eyes(v, headY + 3) + '</g>';
-    }
+    var hcy = cy + ls * .6;
+    if (funko) g += '<rect x="-31" y="' + (hcy - 28) + '" width="62" height="56" rx="15" fill="' + S + '"/>';
+    else g += '<circle cx="0" cy="' + hcy + '" r="' + hr + '" fill="' + S + '"/>';
+    var hw = funko ? 31 : hr;
+    if (girl && !funko) g += '<path d="M' + (-hw) + ' ' + (hcy + 2) + ' Q' + (-hw - 2) + ' ' + (hcy - hr - 6) + ' 0 ' + (hcy - hr - 5) + ' Q' + (hw + 2) + ' ' + (hcy - hr - 6) + ' ' + hw + ' ' + (hcy + 2) + ' Q' + (hw * .3) + ' ' + (hcy - hr * .5) + ' ' + (-hw * .25) + ' ' + (hcy - hr * .45) + ' Q' + (-hw * .8) + ' ' + (hcy - hr * .2) + ' ' + (-hw) + ' ' + (hcy + 2) + 'Z" fill="' + Hr + '"/>';
+    else if (funko) g += '<path d="M-31 ' + (hcy - 4) + ' V' + (hcy - 14) + ' Q-31 ' + (hcy - 30) + ' 0 ' + (hcy - 30) + ' Q31 ' + (hcy - 30) + ' 31 ' + (hcy - 14) + ' V' + (hcy - 4) + ' Q16 ' + (hcy - 18) + ' 0 ' + (hcy - 18) + ' Q-16 ' + (hcy - 18) + ' -31 ' + (hcy - 4) + 'Z" fill="' + Hr + '"/>' + (girl ? '<path d="M-31 ' + (hcy - 4) + ' Q-35 ' + (hcy + 20) + ' -25 ' + (hcy + 24) + ' L-25 ' + (hcy - 2) + 'Z M31 ' + (hcy - 4) + ' Q35 ' + (hcy + 20) + ' 25 ' + (hcy + 24) + ' L25 ' + (hcy - 2) + 'Z" fill="' + Hr + '"/>' : '');
+    else g += '<path d="M' + (-hw) + ' ' + (hcy + 1) + ' Q' + (-hw - 2) + ' ' + (hcy - hr - 7) + ' 0 ' + (hcy - hr - 6) + ' Q' + (hw + 2) + ' ' + (hcy - hr - 7) + ' ' + hw + ' ' + (hcy + 1) + ' Q' + (hw * .5) + ' ' + (hcy - hr * .62) + ' 0 ' + (hcy - hr * .6) + ' Q' + (-hw * .5) + ' ' + (hcy - hr * .62) + ' ' + (-hw) + ' ' + (hcy + 1) + 'Z" fill="' + Hr + '"/>';
+    var ex = funko ? 11 : cart ? 10 : 8, ey = hcy + (funko ? 3 : 3), er = cart ? 6 : funko ? 3.8 : 2.8;
+    if (cart) g += '<circle cx="' + (-ex) + '" cy="' + ey + '" r="6.4" fill="#fff"/><circle cx="' + ex + '" cy="' + ey + '" r="6.4" fill="#fff"/><circle cx="' + (-ex + 1) + '" cy="' + (ey + 1) + '" r="3.4" fill="#2b1d10"/><circle cx="' + (ex + 1) + '" cy="' + (ey + 1) + '" r="3.4" fill="#2b1d10"/><circle cx="' + (-ex + 2) + '" cy="' + ey + '" r="1.1" fill="#fff"/><circle cx="' + (ex + 2) + '" cy="' + ey + '" r="1.1" fill="#fff"/>';
+    else g += '<circle cx="' + (-ex) + '" cy="' + ey + '" r="' + er + '" fill="#2b1d10"/><circle cx="' + ex + '" cy="' + ey + '" r="' + er + '" fill="#2b1d10"/><circle cx="' + (-ex + 1) + '" cy="' + (ey - 1) + '" r="1" fill="#fff"/><circle cx="' + (ex + 1) + '" cy="' + (ey - 1) + '" r="1" fill="#fff"/>';
+    g += '<path d="M-5 ' + (hcy + 13) + ' Q0 ' + (hcy + 18) + ' 5 ' + (hcy + 13) + '" fill="none" stroke="#a5554a" stroke-width="2" stroke-linecap="round"/><circle cx="' + (-hw * .6) + '" cy="' + (hcy + 10) + '" r="3.8" fill="#f29a9a" opacity=".55"/><circle cx="' + (hw * .6) + '" cy="' + (hcy + 10) + '" r="3.8" fill="#f29a9a" opacity=".55"/>';
+    g += '<ellipse cx="' + (-hw * .42) + '" cy="' + (hcy - hr * .52) + '" rx="' + (hr * .22) + '" ry="' + (hr * .13) + '" fill="#fff" opacity=".35" transform="rotate(-30 ' + (-hw * .42) + ' ' + (hcy - hr * .52) + ')"/>';
     return '<g transform="scale(' + k + ')">' + g + '</g>';
   }
   function cat() {
@@ -93,15 +90,15 @@
     var pose = o.pose && !isCar && !isPet;
     var els = []; // {w, svg}
     if (o.items) els.push({ w: 34, svg: gift() });
-    if (isCar) { els.push({ w: 200, svg: car() }); if (o.car) els.push({ w: 56, svg: person(0, false, 'real'), person: true }); }
+    if (isCar) { els.push({ w: 200, svg: car() }); if (o.car) els.push({ w: 78, h: 236, svg: person(0, false, 'real'), person: true }); }
     else if (isPet) { for (var p = 0; p < n; p++) els.push({ w: 62, svg: (p % 2 ? dog() : cat()) }); }
-    else { for (var i = 0; i < n; i++) els.push({ w: pose ? 66 : 58, svg: person(i, pose, variant), person: true }); if (o.car) els.push({ w: 200, svg: car() }); }
+    else { for (var i = 0; i < n; i++) els.push({ w: pose ? 86 : 78, h: 236, svg: person(i, pose, variant), person: true }); if (o.car) els.push({ w: 200, svg: car() }); }
     if (o.pet && !isPet) els.push({ w: 60, svg: (n % 2 ? dog() : cat()) });
     if (o.decor) els.push({ w: 50, svg: tree() });
-    var total = els.reduce(function (a, e) { return a + e.w; }, 0), maxW = globe ? 170 : 270;
-    var sc = Math.min(globe ? .85 : 1.25, maxW / total), baseY = globe ? 226 : 246;
+    var total = els.reduce(function (a, e) { return a + e.w; }, 0), maxW = globe ? 175 : 282;
+    var maxH = els.reduce(function (a, e) { return Math.max(a, e.h || 100); }, 0), sc = Math.min(globe ? .85 : 1.25, maxW / total, (globe ? 150 : 218) / maxH), baseY = globe ? 226 : 246;
     var out = '<svg viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схематичний приклад" class="vizsvg">';
-    out += '<defs><linearGradient id="vg" x1="0" x2="1"><stop offset="0" stop-color="#B8862F"/><stop offset=".5" stop-color="#F3DC8E"/><stop offset="1" stop-color="#B8862F"/></linearGradient><radialGradient id="vglobe" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#cfe8f7" stop-opacity=".45"/><stop offset="1" stop-color="#8fc4e6" stop-opacity=".5"/></radialGradient><radialGradient id="vlight" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient></defs>';
+    out += '<defs>' + gradDefs() + '<linearGradient id="vg" x1="0" x2="1"><stop offset="0" stop-color="#B8862F"/><stop offset=".5" stop-color="#F3DC8E"/><stop offset="1" stop-color="#B8862F"/></linearGradient><radialGradient id="vglobe" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#cfe8f7" stop-opacity=".45"/><stop offset="1" stop-color="#8fc4e6" stop-opacity=".5"/></radialGradient><radialGradient id="vlight" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient></defs>';
     if (globe) {
       out += '<circle cx="160" cy="142" r="124" fill="#e9f5fc"/>';
       if (o.light) out += '<circle cx="160" cy="150" r="118" fill="url(#vlight)"/><path d="M160 60 V40 M100 90 L86 76 M220 90 L234 76" stroke="#f3c94a" stroke-width="4" stroke-linecap="round"/>';
