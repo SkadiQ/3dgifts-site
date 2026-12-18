@@ -120,8 +120,7 @@
     });
     var standW = total + 44;
     out += '<g transform="translate(160 ' + baseY + ') scale(' + sc + ')">';
-    if (!globe && !(isCar && !o.stand)) out += stand(standW, o.stand);
-    else if (!globe) out += '<rect x="' + (-standW / 2) + '" y="0" width="' + standW + '" height="5" rx="2.5" fill="#d8cbbd"/>';
+    if (!globe) out += stand(standW, o.stand);
     if (pose && first !== null) out += bench(first - 4, last + 4);
     out += body + '</g></svg>';
     return out;
