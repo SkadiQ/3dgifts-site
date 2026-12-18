@@ -32,6 +32,8 @@
   window.Money = { set: setNote, note: curNote, cur: function () { return CUR; }, money: money, num: moneyNum, rate: function () { return { EUR: eff('EUR'), USD: eff('USD') }; } };
   var PLASTIC_MIN = 20;     // пластик лише від цього розміру (см); менші розміри (5, 10, 15) тільки фотополімер
   var STD_DAYS = 21;        // стандартний термін виготовлення: 2–3 тижні; на дату раніше за це = термінове
+  var URGENT_PER_DAY = 3;   // ПРОПОЗИЦІЯ (не затверджено власником): +3% до ціни за кожен день, на який термін коротший за STD_DAYS
+  var URGENT_CAP = 50;      // максимум доплати, %
   var URGENT_PCT = null;    // TODO власник: доплата за терміновість у %, напр. 20. Поки null: на термінову дату сайт пише «доплату назвемо після фото»
 
   // ======== ЦІНИ Й ПОДАРУНОК: усе налаштовується тут. Дата ФІКСОВАНА (не таймер, що перезапускається). ========
@@ -258,7 +260,7 @@
           b.onclick = function () { if (x[1] === 'S') xS = !xS; else xL = !xL; render(); }; ex.appendChild(b);
         });
       }
-      chips(document.getElementById('oTerm'), [{ v: 'std', t: 'Стандартний термін (2–3 тижні)' }, { v: 'date', t: 'На конкретну дату' }], term, function (v) { term = v; render(); });
+      chips(document.getElementById('oTerm'), [{ v: 'std', t: 'Стандартний термін (до 3 тижнів)' }, { v: 'date', t: 'Швидше: на конкретну дату' }], term, function (v) { term = v; render(); });
       var dEl = document.getElementById('oDate'); dEl.hidden = term !== 'date';
       var mn = new Date(); mn.setDate(mn.getDate() + 3); dEl.min = mn.toISOString().slice(0, 10); if (dEl.value !== date) dEl.value = date;
       C.ixChips(document.getElementById('oIndiv'), ix, st.id, function () { render(); }); indiv = C.ixAny(ix, st.id); document.getElementById('oIndivBox').hidden = !indiv;
@@ -401,7 +403,7 @@
       var p = priceOf(S, n, z, xs, xl, S.globe ? 'plastic' : mat); if (p == null) return { p: null, kind: 'confirm' };
       if (term === 'date') {
         if (!date) return { p: p, kind: 'needdate' };
-        if (dayDiff(date) < STD_DAYS) return URGENT_PCT ? { p: Math.round(p * (1 + URGENT_PCT / 100)), kind: 'urgent' } : { p: p, kind: 'urgent_tbd' };
+        if (dayDiff(date) < STD_DAYS) { var pc = Math.min(URGENT_CAP, (STD_DAYS - dayDiff(date)) * URGENT_PER_DAY); return { p: Math.round(p * (1 + pc / 100) / 50) * 50, kind: 'urgent', pct: pc }; }
       }
       return { p: p, kind: 'ok' };
     }
@@ -415,9 +417,9 @@
     function qNote(q) {
       if (q.kind === 'indiv') return 'Сидячі пози та додатковий декор рахуємо окремо: напишемо вартість після перегляду фото.';
       if (q.kind === 'confirm') return 'Для цього варіанта ціну назвемо після перегляду фото.';
-      if (q.kind === 'needdate') return 'Оберіть дату: від неї залежить, чи потрібна доплата за терміновість.';
+      if (q.kind === 'needdate') return 'Оберіть дату. Якщо раніше ніж за 3 тижні, діє доплата за терміновість: чим менше часу, тим більша.';
       if (q.kind === 'urgent_tbd') return 'Це ціна за стандартний термін. На обрану дату виготовлення термінове: доплату назвемо після перегляду фото.';
-      if (q.kind === 'urgent') return 'У ціну включено доплату за термінове виготовлення (+' + URGENT_PCT + '%).';
+      if (q.kind === 'urgent') return 'У ціну включено орієнтовну доплату за терміновість: +' + q.pct + '% (' + URGENT_PER_DAY + '% за кожен день, що коротший за 3 тижні). Остаточну суму підтвердимо після перегляду фото.';
       return '';
     }
     var IXL = { pose: 'Нестандартна поза', stand: 'Унікальна підставка', items: 'Додаткові предмети на фігурці', pet: 'Домашній улюбленець', decor: 'Декор', car: 'Авто разом із людиною' };
@@ -465,7 +467,7 @@
       var onlyPoly = !st.globe && size < PLASTIC_MIN; if (onlyPoly) mat = 'poly';
       document.getElementById('cMatHint').hidden = !onlyPoly;
       if (!st.globe) chips(document.getElementById('cMat'), (onlyPoly ? [] : [{ v: 'plastic', t: 'Пластик' }]).concat([{ v: 'poly', t: 'Фотополімер (краща якість)' }]), mat, function (v) { mat = v; render(); });
-      chips(document.getElementById('cTerm'), [{ v: 'std', t: 'Стандартний термін (2–3 тижні)' }, { v: 'date', t: 'На конкретну дату' }], term, function (v) { term = v; render(); });
+      chips(document.getElementById('cTerm'), [{ v: 'std', t: 'Стандартний термін (до 3 тижнів)' }, { v: 'date', t: 'Швидше: на конкретну дату' }], term, function (v) { term = v; render(); });
       var dEl = document.getElementById('cDate'); dEl.hidden = term !== 'date';
       var mn = new Date(); mn.setDate(mn.getDate() + 3); dEl.min = mn.toISOString().slice(0, 10); if (dEl.value !== date) dEl.value = date;
       ixChips(document.getElementById('cIndiv'), ix, st.id, render); indiv = ixAny(ix, st.id);
