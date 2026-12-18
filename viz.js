@@ -88,10 +88,10 @@
     else { for (var i = 0; i < n; i++) els.push({ w: pose ? 86 : 78, h: 236, fig: true, svg: person(i, pose, variant), person: true }); if (o.car) els.push({ w: 200, h: 100, fig: true, svg: car() }); }
     if (o.pet && !isPet) els.push({ w: 60, h: 70, fig: true, svg: (n % 2 ? dog() : cat()) });
     if (o.decor) els.push({ w: 50, svg: tree() });
-    var zcm = (!globe && v.size) ? v.size : 0, f = zcm ? (zcm === 99 ? 1.1 : 0.45 + 0.55 * (zcm - 5) / 20) : 1;
+    var zcm = (!globe && v.size) ? v.size : 0, f = zcm ? (zcm === 99 ? 1.15 : 0.3 + 0.7 * (zcm - 5) / 20) : 1;
     els.forEach(function (e) { e.f = e.fig ? f : 1; });
     var total = els.reduce(function (a, e) { return a + e.w * e.f; }, 0), maxW = globe ? 175 : 282;
-    var maxH = els.reduce(function (a, e) { return Math.max(a, (e.h || 100) * e.f); }, 0), sc = Math.min(globe ? .85 : 1.25, maxW / total, (globe ? 150 : 218) / maxH), baseY = globe ? 226 : 246;
+    var FMAX = zcm ? 1.15 : 1, tot1 = els.reduce(function (a, e) { return a + e.w * (e.fig ? FMAX : 1); }, 0), maxH = els.reduce(function (a, e) { return Math.max(a, (e.h || 100) * (e.fig ? FMAX : 1)); }, 0), sc = Math.min(globe ? .85 : 1.25, maxW / tot1, (globe ? 150 : 218) / maxH), baseY = globe ? 226 : 246;
     var out = '<svg viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схематичний приклад" class="vizsvg">';
     out += '<defs>' + gradDefs() + '<linearGradient id="vg" x1="0" x2="1"><stop offset="0" stop-color="#B8862F"/><stop offset=".5" stop-color="#F3DC8E"/><stop offset="1" stop-color="#B8862F"/></linearGradient><radialGradient id="vglobe" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#cfe8f7" stop-opacity=".45"/><stop offset="1" stop-color="#8fc4e6" stop-opacity=".5"/></radialGradient><radialGradient id="vlight" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient></defs>';
     if (globe) {
