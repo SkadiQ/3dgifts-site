@@ -9,15 +9,7 @@
   // ---- Валюти: гривня, євро, долар. Ціни в боті й у замовленні ЗАВЖДИ в гривнях; євро/долар лише показ «орієнтовно». ----
   // Курс береться з відкритого API НБУ при відкритті сторінки (кеш на добу); запасний курс нижче на випадок, якщо НБУ не відповість.
   var RATES = { EUR: 48.43, USD: 45.25 }; // запасний курс (НБУ, 18.12.2026): скільки гривень за 1 одиницю
-  var CUR = (function () {
-    var c = ''; try { c = localStorage.getItem('cur') || ''; } catch (e) {}
-    if (['UAH', 'EUR', 'USD'].indexOf(c) < 0) {
-      var L = window.getLang ? window.getLang() : 'uk';
-      if (L === 'uk') c = 'UAH';
-      else { var reg = String((navigator.language || '').split('-')[1] || '').toUpperCase(); c = /^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE)$/.test(reg) ? 'EUR' : 'USD'; }
-    }
-    return c;
-  })();
+  var CUR = window.langCurrency ? window.langCurrency() : 'UAH'; // валюта залежить від мови: uk = грн, en = $, es/de/fr/pt = €
   try { var rc = JSON.parse(localStorage.getItem('rates') || 'null'); if (rc && rc.day === new Date().toISOString().slice(0, 10) && rc.EUR > 0 && rc.USD > 0) { RATES.EUR = rc.EUR; RATES.USD = rc.USD; } else if (CUR !== 'UAH' || true) {
     Promise.all(['EUR', 'USD'].map(function (c) { return fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=' + c + '&json').then(function (r) { return r.json(); }).then(function (j) { return j[0].rate; }); }))
       .then(function (r) {
@@ -211,10 +203,6 @@
       .then(function () { btn.disabled = false; });
   });
 
-  [].forEach.call(document.querySelectorAll('#cur [data-c]'), function (b) {
-    b.classList.toggle('on', b.getAttribute('data-c') === CUR); b.setAttribute('aria-pressed', b.getAttribute('data-c') === CUR);
-    b.addEventListener('click', function () { try { localStorage.setItem('cur', b.getAttribute('data-c')); } catch (e) {} location.reload(); });
-  });
   // ---- Оформлення замовлення: 3 кроки (фігурка → контакти й доставка → підтвердження) ----
   (function () {
     var box = document.getElementById('order'), form = document.getElementById('orderForm'), msg = document.getElementById('oMsg');

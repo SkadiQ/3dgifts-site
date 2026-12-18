@@ -326,3 +326,15 @@ body,.sub,.cards span,.steps p,details p{color:#1f3248}
 @media(max-width:480px){.lang{gap:4px;margin-left:auto}.lg button{padding:6px 6px;min-width:30px;font-size:12px}.brand .bt small{display:none}}
 .upl input{display:none!important}
 .upl{background:#fff;border:2px solid var(--acc);color:var(--acc);padding:12px 22px;min-height:48px;width:auto}
+
+/* вибір мови прапорцями */
+.lang{position:relative;display:block;margin:0 8px 0 auto}
+.lcur{display:flex;align-items:center;gap:6px;font:inherit;border:2px solid #c9d6d6;background:#fff;border-radius:99px;padding:6px 10px;min-height:40px;cursor:pointer;color:var(--ink)}
+.lcur img,.lmenu img{display:block;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15);width:26px;height:17px}
+.lcur .car{font-size:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lmenu{position:absolute;right:0;top:46px;z-index:30;list-style:none;margin:0;padding:6px;background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);min-width:170px}
+.lmenu[hidden]{display:none}
+.lmenu button{display:flex;align-items:center;gap:10px;width:100%;font:inherit;font-weight:600;text-align:left;border:0;background:none;padding:10px 12px;min-height:44px;border-radius:10px;cursor:pointer;color:var(--ink)}
+.lmenu button:hover,.lmenu button:focus-visible{background:var(--tint)}
+.lmenu li[aria-selected=true] button{background:#eef5f5}

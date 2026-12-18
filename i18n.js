@@ -1,150 +1,1339 @@
-// Мови сайту: uk (за замовчуванням), en, pl. Мова береться з налаштувань браузера (navigator.languages),
-// вибір користувача (кнопки UA/EN/PL) запам'ятовується. Тексти відправляються в бот завжди українською.
+// Мови сайту: uk (за замовчуванням), en, es, de, fr, pt. Мова береться з налаштувань браузера (navigator.languages),
+// вибір користувача (прапорці у шапці) запам'ятовується. Валюта залежить від мови (app.js): uk = грн, en = $, es/de/fr/pt = €.
+// Тексти, що йдуть у бот, завжди українською.
 (function () {
   'use strict';
+  var LANGS = ['uk', 'en', 'es', 'de', 'fr', 'pt'], IDX = { en: 0, es: 1, de: 2, fr: 3, pt: 4 };
+  var NAMES = { uk: 'Українська', en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français', pt: 'Português' };
+  var FLAG = { uk: 'ua', en: 'gb', es: 'es', de: 'de', fr: 'fr', pt: 'pt' };
   var D = {
-    'Акція −33% на всі фігурки.': ['Sale −33% on all figurines.', 'Promocja −33% na wszystkie figurki.'],
-    'До кінця акції залишилось:': ['Time left until the sale ends:', 'Do końca promocji zostało:'],
-    'дн': ['d', 'dni'], 'год': ['h', 'godz.'], 'хв': ['min', 'min'], 'с': ['s', 's'],
-    '3D-фігурки за фото': ['3D figurines from your photo', 'Figurki 3D ze zdjęcia'],
-    'Написати': ['Message us', 'Napisz do nas'],
-    'Вартість': ['Prices', 'Cennik'], 'Фігурки': ['Figurines', 'Figurki'], 'Як замовити': ['How to order', 'Jak zamówić'],
-    'Відгуки': ['Reviews', 'Opinie'], 'Заявка': ['Request', 'Zgłoszenie'], 'Замовити': ['Order', 'Zamów'],
-    '3D-фігурка за вашим фото': ['A 3D figurine from your photo', 'Figurka 3D według Twojego zdjęcia'],
-    'Робимо персональні фігурки з фото. Подарунок для пари, родини, батьків чи друзів, який залишиться на памʼять.': ['We make personalised figurines from photos. A gift for a couple, family, parents or friends that will last as a keepsake.', 'Robimy personalizowane figurki ze zdjęć. Prezent dla pary, rodziny, rodziców lub przyjaciół, który zostanie na pamiątkę.'],
-    'Написати нам в Instagram': ['Message us on Instagram', 'Napisz do nas na Instagramie'],
-    'Написати в Telegram': ['Message us on Telegram', 'Napisz do nas na Telegramie'],
-    'Написати в Instagram': ['Message us on Instagram', 'Napisz do nas na Instagramie'],
-    'Оформити замовлення': ['Place an order', 'Złóż zamówienie'],
-    'Достатньо одного фото': ['One photo is enough', 'Wystarczy jedno zdjęcie'],
-    'Модель погоджуємо з вами': ['We agree the model with you', 'Model uzgadniamy z Tobą'],
-    'Нова пошта по Україні': ['Nova Poshta delivery across Ukraine', 'Dostawa Nova Poshta po całej Ukrainie'],
-    'Розрахуйте вартість': ['Calculate the price', 'Oblicz cenę'],
-    'Оберіть стиль, кількість людей і розмір, і одразу побачите орієнтовну ціну.': ['Choose the style, number of people and size, and you will see an estimated price right away.', 'Wybierz styl, liczbę osób i rozmiar, a od razu zobaczysz orientacyjną cenę.'],
-    'Стиль': ['Style', 'Styl'], 'Реалістична': ['Realistic', 'Realistyczna'], 'Мультяшна': ['Cartoon', 'Kreskówkowa'],
-    'Улюбленець': ['Pet', 'Zwierzak'], 'Авто': ['Car', 'Auto'], 'Снігова куля': ['Snow globe', 'Kula śnieżna'], 'Funko Pop': ['Funko Pop', 'Funko Pop'],
-    'Матеріал': ['Material', 'Materiał'], 'Пластик': ['Plastic', 'Plastik'],
-    'Фотополімер (краща якість)': ['Photopolymer (higher quality)', 'Fotopolimer (wyższa jakość)'],
-    'Термін виготовлення': ['Production time', 'Czas realizacji'],
-    'Стандартний термін (2–3 тижні)': ['Standard term (2–3 weeks)', 'Standardowy termin (2–3 tygodnie)'],
-    'На конкретну дату': ['For a specific date', 'Na konkretną datę'],
-    'Люди сидять або потрібен додатковий декор': ['People are seated or extra décor is needed', 'Osoby siedzą lub potrzebny jest dodatkowy wystrój'],
-    'Скільки людей у фігурці': ['How many people in the figurine', 'Ile osób na figurce'], 'Розмір': ['Size', 'Rozmiar'],
-    '10 см': ['10 cm', '10 cm'], '15 см': ['15 cm', '15 cm'], '20 см': ['20 cm', '20 cm'], '25 см': ['25 cm', '25 cm'], '5 см': ['5 cm', '5 cm'],
-    'Додатково': ['Extras', 'Dodatki'],
-    'Унікальна підставка +1\u00a0500': ['Unique stand +1,500', 'Unikatowa podstawka +1 500'],
-    'Підсвітка +1\u00a0000': ['Backlight +1,000', 'Podświetlenie +1 000'],
-    'Орієнтовна вартість': ['Estimated price', 'Orientacyjna cena'],
-    'Замовити цей варіант': ['Order this option', 'Zamów ten wariant'],
-    'Або напишіть нам в Instagram': ['Or message us on Instagram', 'Lub napisz do nas na Instagramie'],
-    '⚠️ Ціна вказана за людей, які': ['⚠️ The price is for people who are', '⚠️ Cena dotyczy osób, które'],
-    'стоять': ['standing', 'stoją'],
-    '. Сидячі пози та додатковий декор оплачуються окремо й потребують індивідуального прорахунку.': ['. Seated poses and additional décor are paid separately and need an individual calculation.', '. Pozy siedzące i dodatkowy wystrój płatne są osobno i wymagają indywidualnej wyceny.'],
-    '. Якщо люди сидять або потрібен додатковий декор, це оплачується окремо й потребує індивідуального прорахунку: позначте пункт вище, і ми напишемо вартість.': ['. If people are seated or extra décor is needed, it is paid separately and needs an individual calculation: tick the option above and we will write you the price.', '. Jeśli osoby siedzą lub potrzebny jest dodatkowy wystrój, jest to płatne osobno i wymaga indywidualnej wyceny: zaznacz opcję wyżej, a napiszemy cenę.'],
-    'Фотополімер: вища деталізація та якість. Для термінового виготовлення ціну скажемо в переписці. Точну вартість підтвердимо після фото.': ['Photopolymer: finer detail and higher quality. For urgent production we will name the price in chat. The exact price is confirmed after we see the photo.', 'Fotopolimer: wyższa szczegółowość i jakość. Cenę za pilną realizację podamy w rozmowie. Dokładną cenę potwierdzimy po zobaczeniu zdjęcia.'],
-    'Наші фігурки': ['Our figurines', 'Nasze figurki'],
-    'Кожну фігурку ми створюємо за вашим фото. Ось кілька наших робіт.': ['We create every figurine from your photo. Here are some of our works.', 'Każdą figurkę tworzymy na podstawie Twojego zdjęcia. Oto kilka naszych prac.'],
-    'Реалістичні фігурки': ['Realistic figurines', 'Figurki realistyczne'], 'Інші стилі': ['Other styles', 'Inne style'],
-    'Мультяшний стиль': ['Cartoon style', 'Styl kreskówkowy'], 'Улюбленці': ['Pets', 'Zwierzaki'], 'Снігові кулі': ['Snow globes', 'Kule śnieżne'],
-    'Ваша фігурка всередині новорічної кулі зі снігом. Чудовий подарунок до свят: приємно дивитися, як сніг кружляє навколо вашої пари чи родини.': ['Your figurine inside a New Year snow globe. A wonderful holiday gift: it is lovely to watch the snow swirl around your couple or family.', 'Twoja figurka wewnątrz noworocznej kuli ze śniegiem. Świetny prezent na święta: miło patrzeć, jak śnieg wiruje wokół Waszej pary czy rodziny.'],
-    'Кому подарувати фігурку': ['Who to give a figurine to', 'Komu podarować figurkę'],
-    'Для пари': ['For a couple', 'Dla pary'], 'Подарунок на річницю, весілля чи 14 лютого': ['A gift for an anniversary, wedding or Valentine’s Day', 'Prezent na rocznicę, ślub lub walentynki'],
-    'Для родини': ['For a family', 'Dla rodziny'], 'Спільна фігурка з усіма, хто дорогий': ['One figurine with everyone you love', 'Wspólna figurka ze wszystkimi bliskimi'],
-    'Для батьків': ['For parents', 'Dla rodziców'], 'Подарунок, який приємно поставити на видне місце': ['A gift that is nice to put on display', 'Prezent, który miło postawić na widocznym miejscu'],
-    'Для друзів': ['For friends', 'Dla przyjaciół'], 'Подарунок на день народження, який точно запамʼятають': ['A birthday gift they will definitely remember', 'Prezent urodzinowy, który na pewno zapamiętają'],
-    'Для улюбленців': ['For pets', 'Dla zwierzaków'], 'Фігурка вашого песика чи котика': ['A figurine of your dog or cat', 'Figurka Twojego psa lub kota'],
-    'Надішліть фото і оберіть розмір': ['Send a photo and choose the size', 'Wyślij zdjęcie i wybierz rozmiar'],
-    'Напишіть нам в Instagram чи Telegram, надішліть фото, з якого зробимо фігурку, і скажіть, який розмір хочете. Решту підкажемо в переписці.': ['Message us on Instagram or Telegram, send the photo we will make the figurine from and tell us the size you want. We will guide you through the rest in chat.', 'Napisz do nas na Instagramie lub Telegramie, wyślij zdjęcie, z którego zrobimy figurkę, i powiedz, jaki rozmiar chcesz. Resztę podpowiemy w rozmowie.'],
-    'Погоджуємо модель': ['We agree the model', 'Uzgadniamy model'],
-    'Показуємо 3D-модель, ви кажете, що поправити, і ми доводимо її до ідеалу.': ['We show you the 3D model, you tell us what to adjust, and we bring it to perfection.', 'Pokazujemy model 3D, Ty mówisz, co poprawić, a my doprowadzamy go do ideału.'],
-    'Друкуємо, фарбуємо, відправляємо': ['We print, paint and ship', 'Drukujemy, malujemy, wysyłamy'],
-    'Друкуємо фігурку, вручну фарбуємо й відправляємо вам.': ['We print the figurine, paint it by hand and ship it to you.', 'Drukujemy figurkę, ręcznie malujemy i wysyłamy do Ciebie.'],
-    'Набори': ['Sets', 'Zestawy'], 'Пара (2 людини)': ['Couple (2 people)', 'Para (2 osoby)'], 'реалістична, 10 см': ['realistic, 10 cm', 'realistyczna, 10 cm'],
-    'Сімʼя з 3 осіб': ['Family of 3', 'Rodzina 3-osobowa'], 'Сімʼя з 4 осіб': ['Family of 4', 'Rodzina 4-osobowa'],
-    'Ціни за 10 см, пластик; інші розміри та фотополімер ‒ у директі.': ['Prices for 10 cm, plastic; other sizes and photopolymer: in chat.', 'Ceny za 10 cm, plastik; inne rozmiary i fotopolimer: w rozmowie.'],
-    'Ціни за стилями': ['Prices by style', 'Ceny według stylu'], 'Реалістична фігурка': ['Realistic figurine', 'Figurka realistyczna'], 'Мультяшна фігурка': ['Cartoon figurine', 'Figurka kreskówkowa'],
-    'Домашній улюбленець': ['Pet', 'Zwierzak domowy'],
-    'Ціна «від» залежить від розміру, кількості людей і матеріалу. Точну вартість скажемо в переписці після фото.': ['The “from” price depends on size, number of people and material. We will name the exact price in chat after seeing the photo.', 'Cena „od” zależy od rozmiaru, liczby osób i materiału. Dokładną cenę podamy w rozmowie po zobaczeniu zdjęcia.'],
-    'Дізнатися вартість за фото': ['Get a price from your photo', 'Poznaj cenę na podstawie zdjęcia'],
-    'Відгуки клієнтів': ['Customer reviews', 'Opinie klientów'], 'Так пишуть клієнти після отримання фігурки.': ['This is what customers write after receiving a figurine.', 'Tak piszą klienci po otrzymaniu figurki.'],
-    'Понад 1000 фігурок': ['Over 1,000 figurines', 'Ponad 1000 figurek'], 'вже у руках наших клієнтів': ['already in the hands of our customers', 'już w rękach naszych klientów'],
-    'Не готові замовити?': ['Not ready to order?', 'Nie jesteś gotowy zamówić?'],
-    'Залиште контакт, і ми самі напишемо вам. А якщо вже все знаєте,': ['Leave your contact and we will write to you. And if you already know what you want,', 'Zostaw kontakt, a sami napiszemy do Ciebie. A jeśli już wszystko wiesz,'],
-    'оформіть замовлення тут': ['place the order here', 'złóż zamówienie tutaj'],
-    'Ваше імʼя': ['Your name', 'Twoje imię'], 'Як з вами звʼязатися': ['How to reach you', 'Jak się z Tobą skontaktować'], 'Що хочете': ['What you want', 'Czego chcesz'],
-    'Оберіть': ['Choose', 'Wybierz'], 'Фігурка пари': ['Couple figurine', 'Figurka pary'], 'Фігурка родини': ['Family figurine', 'Figurka rodziny'], 'Фігурка улюбленця': ['Pet figurine', 'Figurka zwierzaka'], 'Фігурка друзів': ['Friends figurine', 'Figurka przyjaciół'], 'Інше': ['Other', 'Inne'],
-    'Коментар (необовʼязково)': ['Comment (optional)', 'Komentarz (opcjonalnie)'],
-    'Погоджуюсь з': ['I agree to the', 'Zgadzam się z'], 'політикою конфіденційності': ['privacy policy', 'polityką prywatności'],
-    'Надіслати заявку': ['Send request', 'Wyślij zgłoszenie'], 'або напишіть самі': ['or message us yourself', 'lub napisz do nas sam'],
-    'Публічна оферта': ['Public offer', 'Oferta publiczna'], 'Політика конфіденційності': ['Privacy policy', 'Polityka prywatności'], 'Налаштування cookies': ['Cookie settings', 'Ustawienia cookies'],
-    'Оформлення замовлення': ['Place your order', 'Składanie zamówienia'],
-    '1. Фігурка': ['1. Figurine', '1. Figurka'], '2. Контакти й доставка': ['2. Contacts & delivery', '2. Kontakt i dostawa'], '3. Підтвердження': ['3. Confirmation', '3. Potwierdzenie'],
-    'Фото для фігурки': ['Photos for the figurine', 'Zdjęcia do figurki'],
-    'Додайте до 5 фото. Краще, щоб люди були видні в повний зріст і обличчя було чітко видно.': ['Add up to 5 photos. It is best if people are visible full-length and faces are clear.', 'Dodaj do 5 zdjęć. Najlepiej, gdy osoby widać w pełnym wzroście, a twarze są wyraźne.'],
-    'Додати фото': ['Add photos', 'Dodaj zdjęcia'],
-    'Точну вартість підтвердимо після перегляду фото.': ['We will confirm the exact price after viewing the photo.', 'Dokładną cenę potwierdzimy po obejrzeniu zdjęcia.'],
-    'Номер телефону': ['Phone number', 'Numer telefonu'], 'Де вам зручно спілкуватись': ['Where you prefer to chat', 'Gdzie wygodnie Ci rozmawiać'],
-    'Нік або посилання (для Telegram чи Instagram)': ['Username or link (for Telegram or Instagram)', 'Nick lub link (dla Telegrama lub Instagrama)'],
-    'Доставка Новою поштою': ['Delivery by Nova Poshta', 'Dostawa Nova Poshta'], 'Місто': ['City', 'Miasto'],
-    'Відділення або поштомат (номер)': ['Branch or parcel locker (number)', 'Oddział lub paczkomat (numer)'],
-    'Отримувач інша людина': ['The recipient is someone else', 'Odbiorcą jest ktoś inny'], 'Імʼя та телефон отримувача': ['Recipient name and phone', 'Imię i telefon odbiorcy'],
-    'Оплату на сайті не беремо. Після підтвердження ми перевіримо фото, назвемо точну вартість і надішлемо реквізити для оплати у вибраному месенджері.': ['We do not take payment on the site. After you confirm, we will check the photo, name the exact price and send payment details in your chosen messenger.', 'Nie pobieramy płatności na stronie. Po potwierdzeniu sprawdzimy zdjęcie, podamy dokładną cenę i wyślemy dane do płatności w wybranym komunikatorze.'],
-    'умовами замовлення (оферта)': ['order terms (offer)', 'warunkami zamówienia (ofertą)'], 'та': ['and', 'oraz'],
-    'від': ['from', 'od'],
-    'Назад': ['Back', 'Wstecz'], 'Далі': ['Next', 'Dalej'], 'Підтвердити замовлення': ['Confirm order', 'Potwierdź zamówienie'], 'Надсилаємо…': ['Sending…', 'Wysyłanie…'],
-    'Дякуємо, замовлення прийнято!': ['Thank you, your order is received!', 'Dziękujemy, zamówienie przyjęte!'], 'Номер вашого замовлення:': ['Your order number:', 'Numer Twojego zamówienia:'],
-    'Ми перевіримо фото, підтвердимо вартість і надішлемо реквізити для оплати. Щоб не чекати, напишіть нам просто зараз і назвіть номер замовлення.': ['We will check the photo, confirm the price and send payment details. To avoid waiting, message us right now and give the order number.', 'Sprawdzimy zdjęcie, potwierdzimy cenę i wyślemy dane do płatności. Żeby nie czekać, napisz do nas teraz i podaj numer zamówienia.'],
-    'Ми використовуємо cookies Google Analytics, щоб розуміти, звідки приходять відвідувачі. Без вашої згоди вони вимкнені. Докладніше в': ['We use Google Analytics cookies to understand where visitors come from. They are off without your consent. More in the', 'Używamy plików cookies Google Analytics, aby rozumieć, skąd przychodzą odwiedzający. Bez Twojej zgody są wyłączone. Więcej w'],
-    'політиці конфіденційності': ['privacy policy', 'polityce prywatności'], 'Погоджуюсь': ['Accept', 'Zgadzam się'], 'Тільки необхідні': ['Necessary only', 'Tylko niezbędne'],
-    // атрибути та поля
-    'Telegram-нік, телефон або Instagram': ['Telegram username, phone or Instagram', 'Nick na Telegramie, telefon lub Instagram'],
-    'Для кого подарунок і коли він потрібен': ['Who the gift is for and when it is needed', 'Dla kogo prezent i na kiedy'],
-    '@нік': ['@username', '@nick'], 'Наприклад: відділення №12': ['For example: branch No. 12', 'Na przykład: oddział nr 12'],
-    'Для кого подарунок, до якої дати, побажання': ['Who the gift is for, by what date, your wishes', 'Dla kogo prezent, na jaką datę, życzenia'],
-    'Закрити': ['Close', 'Zamknij'], 'Розділи сторінки': ['Page sections', 'Sekcje strony'], 'Кількість людей': ['Number of people', 'Liczba osób'], 'Термін': ['Term', 'Termin'], 'Бажана дата': ['Desired date', 'Preferowana data'],
-    'Приклад фігурки обраного стилю': ['Example figurine in the chosen style', 'Przykładowa figurka w wybranym stylu'],
-    '3d.gifts.prints, на початок': ['3d.gifts.prints, back to top', '3d.gifts.prints, na górę'],
-    'Прибрати фото': ['Remove photo', 'Usuń zdjęcie'],
-    // повідомлення скрипта
-    'Додайте хоча б одне фото, з якого зробимо фігурку.': ['Add at least one photo to make the figurine from.', 'Dodaj co najmniej jedno zdjęcie, z którego zrobimy figurkę.'],
-    'Оберіть дату, до якої потрібна фігурка.': ['Choose the date by which you need the figurine.', 'Wybierz datę, na którą potrzebna jest figurka.'],
-    'Вкажіть імʼя.': ['Enter your name.', 'Podaj imię.'], 'Вкажіть номер телефону.': ['Enter your phone number.', 'Podaj numer telefonu.'],
-    'Вкажіть місто та відділення Нової пошти.': ['Enter the city and Nova Poshta branch.', 'Podaj miasto i oddział Nova Poshta.'],
-    'Потрібна згода з умовами та політикою конфіденційності.': ['Agreement to the terms and privacy policy is required.', 'Wymagana jest zgoda na warunki i politykę prywatności.'],
-    'Секунду, оформлюємо замовлення…': ['One moment, placing your order…', 'Chwileczkę, składamy zamówienie…'], 'Обробляємо фото…': ['Processing photos…', 'Przetwarzanie zdjęć…'],
-    'Не вдалося надіслати замовлення. Спробуйте ще раз або напишіть нам: Telegram t.me/order_gifts3d чи Instagram 3d.gifts.prints.': ['Could not send the order. Try again or message us: Telegram t.me/order_gifts3d or Instagram 3d.gifts.prints.', 'Nie udało się wysłać zamówienia. Spróbuj ponownie lub napisz do nas: Telegram t.me/order_gifts3d albo Instagram 3d.gifts.prints.'],
-    '✅ Усі фото завантажено.': ['✅ All photos uploaded.', '✅ Wszystkie zdjęcia przesłane.'],
-    'Ціну підтвердимо після фото': ['We will confirm the price after the photo', 'Cenę potwierdzimy po zdjęciu'],
-    'Індивідуальний прорахунок': ['Individual calculation', 'Indywidualna wycena'],
-    'Сидячі пози та додатковий декор рахуємо окремо: напишемо вартість після перегляду фото.': ['Seated poses and extra décor are priced separately: we will write the price after viewing the photo.', 'Pozy siedzące i dodatkowy wystrój wyceniamy osobno: napiszemy cenę po obejrzeniu zdjęcia.'],
-    'Для цього варіанта ціну назвемо після перегляду фото.': ['For this option we will name the price after viewing the photo.', 'Dla tego wariantu podamy cenę po obejrzeniu zdjęcia.'],
-    'Оберіть дату: від неї залежить, чи потрібна доплата за терміновість.': ['Choose a date: it determines whether an urgency surcharge applies.', 'Wybierz datę: od niej zależy, czy obowiązuje dopłata za pilność.'],
-    'Це ціна за стандартний термін. На обрану дату виготовлення термінове: доплату назвемо після перегляду фото.': ['This is the price for the standard term. Production for the chosen date is urgent: we will name the surcharge after viewing the photo.', 'To cena za standardowy termin. Realizacja na wybraną datę jest pilna: dopłatę podamy po obejrzeniu zdjęcia.'],
-    'Снігова куля: до 2 людей у кулі. Фігурки пластикові.': ['Snow globe: up to 2 people per globe. Figurines are plastic.', 'Kula śnieżna: do 2 osób w kuli. Figurki są plastikowe.'],
-    'Для кількох улюбленців вказано ціну за кількість фігурок.': ['For several pets, the price is for that number of figurines.', 'Dla kilku zwierzaków podano cenę za daną liczbę figurek.'],
-    'Фігурка:': ['Figurine:', 'Figurka:'], 'Фото:': ['Photos:', 'Zdjęcia:'], 'Орієнтовна вартість:': ['Estimated price:', 'Orientacyjna cena:'], 'Контакт:': ['Contact:', 'Kontakt:'], 'Доставка:': ['Delivery:', 'Dostawa:'], 'Отримувач:': ['Recipient:', 'Odbiorca:'],
-    'Дякуємо! Ми напишемо вам найближчим часом.': ['Thank you! We will write to you shortly.', 'Dziękujemy! Napiszemy do Ciebie wkrótce.'],
-    'Вкажіть імʼя та як з вами звʼязатися.': ['Enter your name and how to reach you.', 'Podaj imię i sposób kontaktu.'],
-    'Потрібна згода з політикою конфіденційності.': ['Agreement to the privacy policy is required.', 'Wymagana jest zgoda na politykę prywatności.'],
-    'Надсилаємо…': ['Sending…', 'Wysyłanie…']
-  };
-  // Токени для складених рядків (підсумок замовлення, ціни): заміна всередині тексту
-  var TOK = {
-    'Реалістична': ['Realistic', 'Realistyczna'], 'Мультяшна': ['Cartoon', 'Kreskówkowa'], 'Улюбленець': ['Pet', 'Zwierzak'], 'Авто': ['Car', 'Auto'], 'Снігова куля': ['Snow globe', 'Kula śnieżna'],
-    'людина': ['person', 'osoba'], 'людини': ['people', 'osoby'], 'людей': ['people', 'osób'], ' см': [' cm', ' cm'], 'пластик': ['plastic', 'plastik'], 'фотополімер': ['photopolymer', 'fotopolimer'],
-    'стандартний термін': ['standard term', 'standardowy termin'], 'на дату': ['for date', 'na datę'], ' грн': [' UAH', ' UAH'], 'від ': ['from ', 'od '], 'підтвердимо після фото': ['to be confirmed after the photo', 'do potwierdzenia po zdjęciu'],
-    'унікальна підставка': ['unique stand', 'unikatowa podstawka'], 'підсвітка': ['backlight', 'podświetlenie'], 'Нова пошта': ['Nova Poshta', 'Nova Poshta'],
-    'Telegram': ['Telegram', 'Telegram'], 'Instagram': ['Instagram', 'Instagram'], 'Viber': ['Viber', 'Viber'],
-    'СИДЯЧІ/ДОДАТКОВИЙ ДЕКОР: індивідуальний прорахунок': ['SEATED/EXTRA DÉCOR: individual calculation', 'SIEDZĄCE/DODATKOWY WYSTRÓJ: indywidualna wycena']
-  };
-  var RX = [
-    [/^Завантажуємо фото: (\d+) з (\d+)\. Не закривайте сторінку\.$/, ['Uploading photos: $1 of $2. Please keep this page open.', 'Przesyłanie zdjęć: $1 z $2. Nie zamykaj strony.']],
-    [/^Не всі фото завантажились \((\d+) з (\d+)\)\. Надішліть решту у чаті, вказавши номер замовлення\.$/, ['Not all photos uploaded ($1 of $2). Send the rest in chat, quoting your order number.', 'Nie wszystkie zdjęcia zostały przesłane ($1 z $2). Wyślij resztę w rozmowie, podając numer zamówienia.']],
-    [/^У ціну включено доплату за термінове виготовлення \(\+(\d+)%\)\.$/, ['The price includes a surcharge for urgent production (+$1%).', 'W cenie uwzględniono dopłatę za pilną realizację (+$1%).']],
-    [/^Ціни в (\S+) орієнтовні, за курсом НБУ \(1 \S+ = (\S+) грн\)\. Рахунок виставляємо в гривнях\.$/, ['Prices in $1 are approximate, at the NBU rate (1 $1 = $2 UAH). The invoice is issued in UAH.', '']],
-    [/^🔥 Акція (.*)$/, ['🔥 Sale $1', '🔥 Promocja $1']]
-  ];
-  var LANGS = ['uk', 'en'], IDX = { en: 0, pl: 1 };
+"Акція −33% на всі фігурки.": [
+"Sale −33% on all figurines.",
+"Oferta −33% en todas las figuras.",
+"Aktion −33 % auf alle Figuren.",
+"Promo −33 % sur toutes les figurines.",
+"Promoção −33% em todas as figuras."
+],
+"До кінця акції залишилось:": [
+"Time left until the sale ends:",
+"Tiempo restante hasta el fin de la oferta:",
+"Bis zum Ende der Aktion noch:",
+"Temps restant avant la fin de la promo :",
+"Tempo restante até ao fim da promoção:"
+],
+"дн": [
+"d",
+"d",
+"T",
+"j",
+"d"
+],
+"год": [
+"h",
+"h",
+"Std",
+"h",
+"h"
+],
+"хв": [
+"min",
+"min",
+"Min",
+"min",
+"min"
+],
+"с": [
+"s",
+"s",
+"Sek",
+"s",
+"s"
+],
+"3D-фігурки за фото": [
+"3D figurines from your photo",
+"Figuras 3D a partir de tu foto",
+"3D-Figuren nach Ihrem Foto",
+"Figurines 3D à partir de votre photo",
+"Figuras 3D a partir da sua foto"
+],
+"Написати": [
+"Message us",
+"Escríbenos",
+"Schreiben Sie uns",
+"Écrivez-nous",
+"Escreva-nos"
+],
+"Вартість": [
+"Prices",
+"Precios",
+"Preise",
+"Tarifs",
+"Preços"
+],
+"Фігурки": [
+"Figurines",
+"Figuras",
+"Figuren",
+"Figurines",
+"Figuras"
+],
+"Як замовити": [
+"How to order",
+"Cómo pedir",
+"So bestellen Sie",
+"Comment commander",
+"Como encomendar"
+],
+"Відгуки": [
+"Reviews",
+"Opiniones",
+"Bewertungen",
+"Avis",
+"Avaliações"
+],
+"Заявка": [
+"Request",
+"Solicitud",
+"Anfrage",
+"Demande",
+"Pedido"
+],
+"Замовити": [
+"Order",
+"Pedir",
+"Bestellen",
+"Commander",
+"Encomendar"
+],
+"3D-фігурка за вашим фото": [
+"A 3D figurine from your photo",
+"Una figura 3D a partir de tu foto",
+"Eine 3D-Figur nach Ihrem Foto",
+"Une figurine 3D à partir de votre photo",
+"Uma figura 3D a partir da sua foto"
+],
+"Робимо персональні фігурки з фото. Подарунок для пари, родини, батьків чи друзів, який залишиться на памʼять.": [
+"We make personalised figurines from photos. A gift for a couple, family, parents or friends that will last as a keepsake.",
+"Hacemos figuras personalizadas a partir de fotos. Un regalo para una pareja, familia, padres o amigos que quedará como recuerdo.",
+"Wir fertigen personalisierte Figuren nach Fotos. Ein Geschenk für Paare, Familie, Eltern oder Freunde, das als Erinnerung bleibt.",
+"Nous fabriquons des figurines personnalisées à partir de photos. Un cadeau pour un couple, une famille, des parents ou des amis, qui restera en souvenir.",
+"Fazemos figuras personalizadas a partir de fotos. Uma prenda para um casal, família, pais ou amigos que ficará de recordação."
+],
+"Написати нам в Instagram": [
+"Message us on Instagram",
+"Escríbenos por Instagram",
+"Schreiben Sie uns auf Instagram",
+"Écrivez-nous sur Instagram",
+"Escreva-nos no Instagram"
+],
+"Написати в Telegram": [
+"Message us on Telegram",
+"Escríbenos por Telegram",
+"Schreiben Sie uns auf Telegram",
+"Écrivez-nous sur Telegram",
+"Escreva-nos no Telegram"
+],
+"Написати в Instagram": [
+"Message us on Instagram",
+"Escríbenos por Instagram",
+"Schreiben Sie uns auf Instagram",
+"Écrivez-nous sur Instagram",
+"Escreva-nos no Instagram"
+],
+"Оформити замовлення": [
+"Place an order",
+"Hacer un pedido",
+"Bestellung aufgeben",
+"Passer commande",
+"Fazer encomenda"
+],
+"Достатньо одного фото": [
+"One photo is enough",
+"Basta con una foto",
+"Ein Foto genügt",
+"Une seule photo suffit",
+"Basta uma foto"
+],
+"Модель погоджуємо з вами": [
+"We agree the model with you",
+"Acordamos el modelo contigo",
+"Wir stimmen das Modell mit Ihnen ab",
+"Nous validons le modèle avec vous",
+"Combinamos o modelo consigo"
+],
+"Нова пошта по Україні": [
+"Nova Poshta delivery across Ukraine",
+"Envío por Nova Poshta a toda Ucrania",
+"Lieferung mit Nova Poshta in der ganzen Ukraine",
+"Livraison Nova Poshta dans toute l’Ukraine",
+"Entrega Nova Poshta em toda a Ucrânia"
+],
+"Розрахуйте вартість": [
+"Calculate the price",
+"Calcula el precio",
+"Preis berechnen",
+"Calculer le prix",
+"Calcular o preço"
+],
+"Оберіть стиль, кількість людей і розмір, і одразу побачите орієнтовну ціну.": [
+"Choose the style, number of people and size, and you will see an estimated price right away.",
+"Elige el estilo, el número de personas y el tamaño, y verás al instante un precio orientativo.",
+"Wählen Sie Stil, Personenzahl und Größe, und Sie sehen sofort einen Richtpreis.",
+"Choisissez le style, le nombre de personnes et la taille, et vous verrez aussitôt un prix indicatif.",
+"Escolha o estilo, o número de pessoas e o tamanho, e verá logo um preço indicativo."
+],
+"Стиль": [
+"Style",
+"Estilo",
+"Stil",
+"Style",
+"Estilo"
+],
+"Реалістична": [
+"Realistic",
+"Realista",
+"Realistisch",
+"Réaliste",
+"Realista"
+],
+"Мультяшна": [
+"Cartoon",
+"Dibujo animado",
+"Cartoon",
+"Cartoon",
+"Cartoon"
+],
+"Улюбленець": [
+"Pet",
+"Mascota",
+"Haustier",
+"Animal",
+"Animal de estimação"
+],
+"Авто": [
+"Car",
+"Coche",
+"Auto",
+"Voiture",
+"Carro"
+],
+"Снігова куля": [
+"Snow globe",
+"Bola de nieve",
+"Schneekugel",
+"Boule à neige",
+"Bola de neve"
+],
+"Funko Pop": [
+"Funko Pop",
+"Funko Pop",
+"Funko Pop",
+"Funko Pop",
+"Funko Pop"
+],
+"Матеріал": [
+"Material",
+"Material",
+"Material",
+"Matériau",
+"Material"
+],
+"Пластик": [
+"Plastic",
+"Plástico",
+"Kunststoff",
+"Plastique",
+"Plástico"
+],
+"Фотополімер (краща якість)": [
+"Photopolymer (higher quality)",
+"Fotopolímero (mayor calidad)",
+"Photopolymer (höhere Qualität)",
+"Photopolymère (qualité supérieure)",
+"Fotopolímero (maior qualidade)"
+],
+"Термін виготовлення": [
+"Production time",
+"Plazo de fabricación",
+"Fertigungszeit",
+"Délai de fabrication",
+"Prazo de fabrico"
+],
+"Стандартний термін (2–3 тижні)": [
+"Standard term (2–3 weeks)",
+"Plazo estándar (2–3 semanas)",
+"Standardfrist (2–3 Wochen)",
+"Délai standard (2 à 3 semaines)",
+"Prazo padrão (2–3 semanas)"
+],
+"На конкретну дату": [
+"For a specific date",
+"Para una fecha concreta",
+"Zu einem bestimmten Datum",
+"Pour une date précise",
+"Para uma data específica"
+],
+"Люди сидять або потрібен додатковий декор": [
+"People are seated or extra décor is needed",
+"Las personas están sentadas o se necesita decoración adicional",
+"Die Personen sitzen oder es wird zusätzliche Deko benötigt",
+"Les personnes sont assises ou un décor supplémentaire est nécessaire",
+"As pessoas estão sentadas ou é necessária decoração adicional"
+],
+"Скільки людей у фігурці": [
+"How many people in the figurine",
+"Cuántas personas en la figura",
+"Wie viele Personen auf der Figur",
+"Combien de personnes sur la figurine",
+"Quantas pessoas na figura"
+],
+"Розмір": [
+"Size",
+"Tamaño",
+"Größe",
+"Taille",
+"Tamanho"
+],
+"10 см": [
+"10 cm",
+"10 cm",
+"10 cm",
+"10 cm",
+"10 cm"
+],
+"15 см": [
+"15 cm",
+"15 cm",
+"15 cm",
+"15 cm",
+"15 cm"
+],
+"20 см": [
+"20 cm",
+"20 cm",
+"20 cm",
+"20 cm",
+"20 cm"
+],
+"25 см": [
+"25 cm",
+"25 cm",
+"25 cm",
+"25 cm",
+"25 cm"
+],
+"5 см": [
+"5 cm",
+"5 cm",
+"5 cm",
+"5 cm",
+"5 cm"
+],
+"Додатково": [
+"Extras",
+"Extras",
+"Extras",
+"Options",
+"Extras"
+],
+"Унікальна підставка +1 500": [
+"Unique stand +1,500",
+"Peana única +1.500",
+"Einzigartiger Sockel +1.500",
+"Socle unique +1 500",
+"Base exclusiva +1.500"
+],
+"Підсвітка +1 000": [
+"Backlight +1,000",
+"Retroiluminación +1.000",
+"Hintergrundbeleuchtung +1.000",
+"Rétroéclairage +1 000",
+"Retroiluminação +1.000"
+],
+"Орієнтовна вартість": [
+"Estimated price",
+"Precio orientativo",
+"Richtpreis",
+"Prix indicatif",
+"Preço indicativo"
+],
+"Замовити цей варіант": [
+"Order this option",
+"Pedir esta opción",
+"Diese Variante bestellen",
+"Commander cette option",
+"Encomendar esta opção"
+],
+"Або напишіть нам в Instagram": [
+"Or message us on Instagram",
+"O escríbenos por Instagram",
+"Oder schreiben Sie uns auf Instagram",
+"Ou écrivez-nous sur Instagram",
+"Ou escreva-nos no Instagram"
+],
+"⚠️ Ціна вказана за людей, які": [
+"⚠️ The price is for people who are",
+"⚠️ El precio es para personas que están",
+"⚠️ Der Preis gilt für Personen, die",
+"⚠️ Le prix est valable pour des personnes",
+"⚠️ O preço é para pessoas que estão"
+],
+"стоять": [
+"standing",
+"de pie",
+"stehen",
+"debout",
+"em pé"
+],
+". Сидячі пози та додатковий декор оплачуються окремо й потребують індивідуального прорахунку.": [
+". Seated poses and additional décor are paid separately and need an individual calculation.",
+". Las poses sentadas y la decoración adicional se pagan aparte y requieren un cálculo individual.",
+". Sitzende Posen und zusätzliche Deko werden separat berechnet und erfordern eine individuelle Kalkulation.",
+". Les poses assises et le décor supplémentaire sont facturés à part et nécessitent un calcul individuel.",
+". As poses sentadas e a decoração adicional são pagas à parte e exigem um cálculo individual."
+],
+". Якщо люди сидять або потрібен додатковий декор, це оплачується окремо й потребує індивідуального прорахунку: позначте пункт вище, і ми напишемо вартість.": [
+". If people are seated or extra décor is needed, it is paid separately and needs an individual calculation: tick the option above and we will write you the price.",
+". Si las personas están sentadas o se necesita decoración adicional, se paga aparte y requiere un cálculo individual: marca la opción de arriba y te escribiremos el precio.",
+". Wenn die Personen sitzen oder zusätzliche Deko benötigt wird, wird dies separat berechnet und erfordert eine individuelle Kalkulation: Kreuzen Sie die Option oben an, und wir nennen Ihnen den Preis.",
+". Si les personnes sont assises ou si un décor supplémentaire est nécessaire, c’est facturé à part et nécessite un calcul individuel : cochez l’option ci-dessus et nous vous écrirons le prix.",
+". Se as pessoas estiverem sentadas ou for necessária decoração adicional, é pago à parte e exige um cálculo individual: assinale a opção acima e escrevemos-lhe o preço."
+],
+"Фотополімер: вища деталізація та якість. Для термінового виготовлення ціну скажемо в переписці. Точну вартість підтвердимо після фото.": [
+"Photopolymer: finer detail and higher quality. For urgent production we will name the price in chat. The exact price is confirmed after we see the photo.",
+"Fotopolímero: más detalle y mayor calidad. Para fabricación urgente indicaremos el precio por chat. El precio exacto se confirma tras ver la foto.",
+"Photopolymer: feinere Details und höhere Qualität. Für eilige Fertigung nennen wir den Preis im Chat. Der genaue Preis wird bestätigt, sobald wir das Foto gesehen haben.",
+"Photopolymère : détails plus fins et qualité supérieure. Pour une fabrication urgente, nous indiquerons le prix par chat. Le prix exact est confirmé après avoir vu la photo.",
+"Fotopolímero: mais detalhe e maior qualidade. Para fabrico urgente indicaremos o preço no chat. O preço exato é confirmado depois de vermos a foto."
+],
+"Наші фігурки": [
+"Our figurines",
+"Nuestras figuras",
+"Unsere Figuren",
+"Nos figurines",
+"As nossas figuras"
+],
+"Кожну фігурку ми створюємо за вашим фото. Ось кілька наших робіт.": [
+"We create every figurine from your photo. Here are some of our works.",
+"Creamos cada figura a partir de tu foto. Aquí tienes algunos de nuestros trabajos.",
+"Wir fertigen jede Figur nach Ihrem Foto. Hier einige unserer Arbeiten.",
+"Nous créons chaque figurine à partir de votre photo. Voici quelques-unes de nos réalisations.",
+"Criamos cada figura a partir da sua foto. Aqui ficam alguns dos nossos trabalhos."
+],
+"Реалістичні фігурки": [
+"Realistic figurines",
+"Figuras realistas",
+"Realistische Figuren",
+"Figurines réalistes",
+"Figuras realistas"
+],
+"Інші стилі": [
+"Other styles",
+"Otros estilos",
+"Weitere Stile",
+"Autres styles",
+"Outros estilos"
+],
+"Мультяшний стиль": [
+"Cartoon style",
+"Estilo dibujo animado",
+"Cartoon-Stil",
+"Style cartoon",
+"Estilo cartoon"
+],
+"Улюбленці": [
+"Pets",
+"Mascotas",
+"Haustiere",
+"Animaux",
+"Animais de estimação"
+],
+"Снігові кулі": [
+"Snow globes",
+"Bolas de nieve",
+"Schneekugeln",
+"Boules à neige",
+"Bolas de neve"
+],
+"Ваша фігурка всередині новорічної кулі зі снігом. Чудовий подарунок до свят: приємно дивитися, як сніг кружляє навколо вашої пари чи родини.": [
+"Your figurine inside a New Year snow globe. A wonderful holiday gift: it is lovely to watch the snow swirl around your couple or family.",
+"Tu figura dentro de una bola de nieve navideña. Un regalo estupendo para las fiestas: es precioso ver cómo la nieve gira alrededor de tu pareja o familia.",
+"Ihre Figur in einer Neujahrs-Schneekugel. Ein wunderbares Geschenk zu den Feiertagen: Es ist schön zu sehen, wie der Schnee um Ihr Paar oder Ihre Familie wirbelt.",
+"Votre figurine dans une boule à neige du Nouvel An. Un merveilleux cadeau de fêtes : c’est un plaisir de voir la neige tourbillonner autour de votre couple ou de votre famille.",
+"A sua figura dentro de uma bola de neve de Ano Novo. Uma prenda maravilhosa para a quadra festiva: é lindo ver a neve a rodopiar à volta do seu casal ou da sua família."
+],
+"Кому подарувати фігурку": [
+"Who to give a figurine to",
+"A quién regalar una figura",
+"Wem Sie eine Figur schenken können",
+"À qui offrir une figurine",
+"A quem oferecer uma figura"
+],
+"Для пари": [
+"For a couple",
+"Para una pareja",
+"Für ein Paar",
+"Pour un couple",
+"Para um casal"
+],
+"Подарунок на річницю, весілля чи 14 лютого": [
+"A gift for an anniversary, wedding or Valentine’s Day",
+"Un regalo para un aniversario, una boda o San Valentín",
+"Ein Geschenk zum Jahrestag, zur Hochzeit oder zum Valentinstag",
+"Un cadeau pour un anniversaire de couple, un mariage ou la Saint-Valentin",
+"Uma prenda para aniversário de casamento, casamento ou Dia dos Namorados"
+],
+"Для родини": [
+"For a family",
+"Para una familia",
+"Für die Familie",
+"Pour une famille",
+"Para a família"
+],
+"Спільна фігурка з усіма, хто дорогий": [
+"One figurine with everyone you love",
+"Una figura con todos los que quieres",
+"Eine gemeinsame Figur mit allen, die Ihnen lieb sind",
+"Une figurine avec tous ceux que vous aimez",
+"Uma figura com todos os que lhe são queridos"
+],
+"Для батьків": [
+"For parents",
+"Para los padres",
+"Für die Eltern",
+"Pour les parents",
+"Para os pais"
+],
+"Подарунок, який приємно поставити на видне місце": [
+"A gift that is nice to put on display",
+"Un regalo que da gusto poner a la vista",
+"Ein Geschenk, das man gern gut sichtbar aufstellt",
+"Un cadeau qu’on aime mettre en évidence",
+"Uma prenda que dá gosto pôr em lugar de destaque"
+],
+"Для друзів": [
+"For friends",
+"Para los amigos",
+"Für Freunde",
+"Pour les amis",
+"Para os amigos"
+],
+"Подарунок на день народження, який точно запамʼятають": [
+"A birthday gift they will definitely remember",
+"Un regalo de cumpleaños que sin duda recordarán",
+"Ein Geburtstagsgeschenk, das bestimmt in Erinnerung bleibt",
+"Un cadeau d’anniversaire dont ils se souviendront sûrement",
+"Uma prenda de aniversário que de certeza vão recordar"
+],
+"Для улюбленців": [
+"For pets",
+"Para mascotas",
+"Für Haustiere",
+"Pour les animaux",
+"Para animais de estimação"
+],
+"Фігурка вашого песика чи котика": [
+"A figurine of your dog or cat",
+"Una figura de tu perro o gato",
+"Eine Figur Ihres Hundes oder Ihrer Katze",
+"Une figurine de votre chien ou de votre chat",
+"Uma figura do seu cão ou gato"
+],
+"Надішліть фото і оберіть розмір": [
+"Send a photo and choose the size",
+"Envía una foto y elige el tamaño",
+"Foto senden und Größe wählen",
+"Envoyez une photo et choisissez la taille",
+"Envie uma foto e escolha o tamanho"
+],
+"Напишіть нам в Instagram чи Telegram, надішліть фото, з якого зробимо фігурку, і скажіть, який розмір хочете. Решту підкажемо в переписці.": [
+"Message us on Instagram or Telegram, send the photo we will make the figurine from and tell us the size you want. We will guide you through the rest in chat.",
+"Escríbenos por Instagram o Telegram, envía la foto con la que haremos la figura y dinos el tamaño que quieres. El resto te lo explicamos por chat.",
+"Schreiben Sie uns auf Instagram oder Telegram, senden Sie das Foto, nach dem wir die Figur anfertigen, und nennen Sie die gewünschte Größe. Den Rest klären wir im Chat.",
+"Écrivez-nous sur Instagram ou Telegram, envoyez la photo dont nous ferons la figurine et dites-nous la taille souhaitée. Nous vous guiderons pour le reste par chat.",
+"Escreva-nos no Instagram ou Telegram, envie a foto a partir da qual faremos a figura e diga-nos o tamanho que quer. O resto explicamos no chat."
+],
+"Погоджуємо модель": [
+"We agree the model",
+"Acordamos el modelo",
+"Wir stimmen das Modell ab",
+"Nous validons le modèle",
+"Combinamos o modelo"
+],
+"Показуємо 3D-модель, ви кажете, що поправити, і ми доводимо її до ідеалу.": [
+"We show you the 3D model, you tell us what to adjust, and we bring it to perfection.",
+"Te mostramos el modelo 3D, nos dices qué ajustar y lo dejamos perfecto.",
+"Wir zeigen Ihnen das 3D-Modell, Sie sagen, was zu ändern ist, und wir bringen es zur Perfektion.",
+"Nous vous montrons le modèle 3D, vous nous dites quoi ajuster, et nous le menons à la perfection.",
+"Mostramos-lhe o modelo 3D, diz-nos o que ajustar e levamo-lo à perfeição."
+],
+"Друкуємо, фарбуємо, відправляємо": [
+"We print, paint and ship",
+"Imprimimos, pintamos y enviamos",
+"Wir drucken, bemalen und versenden",
+"Nous imprimons, peignons et expédions",
+"Imprimimos, pintamos e enviamos"
+],
+"Друкуємо фігурку, вручну фарбуємо й відправляємо вам.": [
+"We print the figurine, paint it by hand and ship it to you.",
+"Imprimimos la figura, la pintamos a mano y te la enviamos.",
+"Wir drucken die Figur, bemalen sie von Hand und senden sie Ihnen zu.",
+"Nous imprimons la figurine, la peignons à la main et vous l’expédions.",
+"Imprimimos a figura, pintamo-la à mão e enviamo-la para si."
+],
+"Набори": [
+"Sets",
+"Sets",
+"Sets",
+"Sets",
+"Conjuntos"
+],
+"Пара (2 людини)": [
+"Couple (2 people)",
+"Pareja (2 personas)",
+"Paar (2 Personen)",
+"Couple (2 personnes)",
+"Casal (2 pessoas)"
+],
+"реалістична, 10 см": [
+"realistic, 10 cm",
+"realista, 10 cm",
+"realistisch, 10 cm",
+"réaliste, 10 cm",
+"realista, 10 cm"
+],
+"Сімʼя з 3 осіб": [
+"Family of 3",
+"Familia de 3",
+"Familie mit 3 Personen",
+"Famille de 3",
+"Família de 3"
+],
+"Сімʼя з 4 осіб": [
+"Family of 4",
+"Familia de 4",
+"Familie mit 4 Personen",
+"Famille de 4",
+"Família de 4"
+],
+"Ціни за 10 см, пластик; інші розміри та фотополімер ‒ у директі.": [
+"Prices for 10 cm, plastic; other sizes and photopolymer: in chat.",
+"Precios para 10 cm, plástico; otros tamaños y fotopolímero: por chat.",
+"Preise für 10 cm, Kunststoff; andere Größen und Photopolymer: im Chat.",
+"Prix pour 10 cm, plastique ; autres tailles et photopolymère : par chat.",
+"Preços para 10 cm, plástico; outros tamanhos e fotopolímero: no chat."
+],
+"Ціни за стилями": [
+"Prices by style",
+"Precios por estilo",
+"Preise nach Stil",
+"Prix par style",
+"Preços por estilo"
+],
+"Реалістична фігурка": [
+"Realistic figurine",
+"Figura realista",
+"Realistische Figur",
+"Figurine réaliste",
+"Figura realista"
+],
+"Мультяшна фігурка": [
+"Cartoon figurine",
+"Figura de dibujo animado",
+"Cartoon-Figur",
+"Figurine cartoon",
+"Figura cartoon"
+],
+"Домашній улюбленець": [
+"Pet",
+"Mascota",
+"Haustier",
+"Animal",
+"Animal de estimação"
+],
+"Ціна «від» залежить від розміру, кількості людей і матеріалу. Точну вартість скажемо в переписці після фото.": [
+"The “from” price depends on size, number of people and material. We will name the exact price in chat after seeing the photo.",
+"El precio «desde» depende del tamaño, el número de personas y el material. Indicaremos el precio exacto por chat tras ver la foto.",
+"Der „ab“-Preis hängt von Größe, Personenzahl und Material ab. Den genauen Preis nennen wir im Chat, nachdem wir das Foto gesehen haben.",
+"Le prix « à partir de » dépend de la taille, du nombre de personnes et du matériau. Nous indiquerons le prix exact par chat après avoir vu la photo.",
+"O preço «desde» depende do tamanho, do número de pessoas e do material. Indicaremos o preço exato no chat depois de vermos a foto."
+],
+"Дізнатися вартість за фото": [
+"Get a price from your photo",
+"Consulta el precio con tu foto",
+"Preis nach Foto erfahren",
+"Connaître le prix d’après votre photo",
+"Saiba o preço pela sua foto"
+],
+"Відгуки клієнтів": [
+"Customer reviews",
+"Opiniones de clientes",
+"Kundenbewertungen",
+"Avis des clients",
+"Avaliações de clientes"
+],
+"Так пишуть клієнти після отримання фігурки.": [
+"This is what customers write after receiving a figurine.",
+"Esto escriben los clientes tras recibir su figura.",
+"So schreiben Kunden, nachdem sie ihre Figur erhalten haben.",
+"Voici ce qu’écrivent les clients après avoir reçu leur figurine.",
+"Isto é o que os clientes escrevem depois de receberem a figura."
+],
+"Понад 1000 фігурок": [
+"Over 1,000 figurines",
+"Más de 1000 figuras",
+"Über 1000 Figuren",
+"Plus de 1000 figurines",
+"Mais de 1000 figuras"
+],
+"вже у руках наших клієнтів": [
+"already in the hands of our customers",
+"ya en manos de nuestros clientes",
+"schon in den Händen unserer Kunden",
+"déjà entre les mains de nos clients",
+"já nas mãos dos nossos clientes"
+],
+"Не готові замовити?": [
+"Not ready to order?",
+"¿No estás listo para pedir?",
+"Noch nicht bereit zu bestellen?",
+"Pas prêt à commander ?",
+"Ainda não está pronto para encomendar?"
+],
+"Залиште контакт, і ми самі напишемо вам. А якщо вже все знаєте,": [
+"Leave your contact and we will write to you. And if you already know what you want,",
+"Déjanos tu contacto y te escribiremos. Y si ya sabes lo que quieres,",
+"Hinterlassen Sie Ihren Kontakt, und wir schreiben Ihnen. Und wenn Sie schon wissen, was Sie möchten,",
+"Laissez-nous votre contact et nous vous écrirons. Et si vous savez déjà ce que vous voulez,",
+"Deixe o seu contacto e escrevemos-lhe. E se já sabe o que quer,"
+],
+"оформіть замовлення тут": [
+"place the order here",
+"haz el pedido aquí",
+"bestellen Sie hier",
+"passez commande ici",
+"faça a encomenda aqui"
+],
+"Ваше імʼя": [
+"Your name",
+"Tu nombre",
+"Ihr Name",
+"Votre prénom",
+"O seu nome"
+],
+"Як з вами звʼязатися": [
+"How to reach you",
+"Cómo contactarte",
+"Wie wir Sie erreichen",
+"Comment vous joindre",
+"Como o contactar"
+],
+"Що хочете": [
+"What you want",
+"Qué quieres",
+"Was Sie möchten",
+"Ce que vous souhaitez",
+"O que pretende"
+],
+"Оберіть": [
+"Choose",
+"Elige",
+"Auswählen",
+"Choisir",
+"Escolha"
+],
+"Фігурка пари": [
+"Couple figurine",
+"Figura de pareja",
+"Paarfigur",
+"Figurine de couple",
+"Figura de casal"
+],
+"Фігурка родини": [
+"Family figurine",
+"Figura de familia",
+"Familienfigur",
+"Figurine de famille",
+"Figura de família"
+],
+"Фігурка улюбленця": [
+"Pet figurine",
+"Figura de mascota",
+"Haustierfigur",
+"Figurine d’animal",
+"Figura de animal de estimação"
+],
+"Фігурка друзів": [
+"Friends figurine",
+"Figura de amigos",
+"Freundefigur",
+"Figurine d’amis",
+"Figura de amigos"
+],
+"Інше": [
+"Other",
+"Otro",
+"Sonstiges",
+"Autre",
+"Outro"
+],
+"Коментар (необовʼязково)": [
+"Comment (optional)",
+"Comentario (opcional)",
+"Kommentar (optional)",
+"Commentaire (facultatif)",
+"Comentário (opcional)"
+],
+"Погоджуюсь з": [
+"I agree to the",
+"Acepto la",
+"Ich stimme der",
+"J’accepte la",
+"Aceito a"
+],
+"політикою конфіденційності": [
+"privacy policy",
+"política de privacidad",
+"Datenschutzerklärung",
+"politique de confidentialité",
+"política de privacidade"
+],
+"Надіслати заявку": [
+"Send request",
+"Enviar solicitud",
+"Anfrage senden",
+"Envoyer la demande",
+"Enviar pedido"
+],
+"або напишіть самі": [
+"or message us yourself",
+"o escríbenos tú mismo",
+"oder schreiben Sie selbst",
+"ou écrivez-nous vous-même",
+"ou escreva-nos você mesmo"
+],
+"Публічна оферта": [
+"Public offer",
+"Oferta pública",
+"Öffentliches Angebot",
+"Offre publique",
+"Oferta pública"
+],
+"Політика конфіденційності": [
+"Privacy policy",
+"Política de privacidad",
+"Datenschutzerklärung",
+"Politique de confidentialité",
+"Política de privacidade"
+],
+"Налаштування cookies": [
+"Cookie settings",
+"Ajustes de cookies",
+"Cookie-Einstellungen",
+"Paramètres des cookies",
+"Definições de cookies"
+],
+"Оформлення замовлення": [
+"Place your order",
+"Hacer tu pedido",
+"Bestellung aufgeben",
+"Passer votre commande",
+"Fazer a sua encomenda"
+],
+"1. Фігурка": [
+"1. Figurine",
+"1. Figura",
+"1. Figur",
+"1. Figurine",
+"1. Figura"
+],
+"2. Контакти й доставка": [
+"2. Contacts & delivery",
+"2. Contacto y envío",
+"2. Kontakt & Lieferung",
+"2. Contact et livraison",
+"2. Contacto e entrega"
+],
+"3. Підтвердження": [
+"3. Confirmation",
+"3. Confirmación",
+"3. Bestätigung",
+"3. Confirmation",
+"3. Confirmação"
+],
+"Фото для фігурки": [
+"Photos for the figurine",
+"Fotos para la figura",
+"Fotos für die Figur",
+"Photos pour la figurine",
+"Fotos para a figura"
+],
+"Додайте до 5 фото. Краще, щоб люди були видні в повний зріст і обличчя було чітко видно.": [
+"Add up to 5 photos. It is best if people are visible full-length and faces are clear.",
+"Añade hasta 5 fotos. Lo mejor es que se vea a las personas de cuerpo entero y con las caras nítidas.",
+"Fügen Sie bis zu 5 Fotos hinzu. Am besten sind die Personen in voller Größe und die Gesichter deutlich zu sehen.",
+"Ajoutez jusqu’à 5 photos. Idéalement, les personnes sont visibles en pied et les visages bien nets.",
+"Adicione até 5 fotos. O ideal é que as pessoas se vejam de corpo inteiro e os rostos estejam nítidos."
+],
+"Додати фото": [
+"Add photos",
+"Añadir fotos",
+"Fotos hinzufügen",
+"Ajouter des photos",
+"Adicionar fotos"
+],
+"Точну вартість підтвердимо після перегляду фото.": [
+"We will confirm the exact price after viewing the photo.",
+"Confirmaremos el precio exacto tras ver la foto.",
+"Den genauen Preis bestätigen wir nach Ansicht des Fotos.",
+"Nous confirmerons le prix exact après avoir vu la photo.",
+"Confirmaremos o preço exato depois de vermos a foto."
+],
+"Номер телефону": [
+"Phone number",
+"Número de teléfono",
+"Telefonnummer",
+"Numéro de téléphone",
+"Número de telefone"
+],
+"Де вам зручно спілкуватись": [
+"Where you prefer to chat",
+"Dónde prefieres chatear",
+"Wo Sie am liebsten chatten",
+"Où vous préférez discuter",
+"Onde prefere conversar"
+],
+"Нік або посилання (для Telegram чи Instagram)": [
+"Username or link (for Telegram or Instagram)",
+"Usuario o enlace (de Telegram o Instagram)",
+"Benutzername oder Link (für Telegram oder Instagram)",
+"Identifiant ou lien (Telegram ou Instagram)",
+"Utilizador ou ligação (do Telegram ou Instagram)"
+],
+"Доставка Новою поштою": [
+"Delivery by Nova Poshta",
+"Envío por Nova Poshta",
+"Lieferung mit Nova Poshta",
+"Livraison par Nova Poshta",
+"Entrega por Nova Poshta"
+],
+"Місто": [
+"City",
+"Ciudad",
+"Stadt",
+"Ville",
+"Cidade"
+],
+"Відділення або поштомат (номер)": [
+"Branch or parcel locker (number)",
+"Sucursal o taquilla (número)",
+"Filiale oder Paketautomat (Nummer)",
+"Agence ou consigne (numéro)",
+"Agência ou cacifo (número)"
+],
+"Отримувач інша людина": [
+"The recipient is someone else",
+"El destinatario es otra persona",
+"Der Empfänger ist eine andere Person",
+"Le destinataire est une autre personne",
+"O destinatário é outra pessoa"
+],
+"Імʼя та телефон отримувача": [
+"Recipient name and phone",
+"Nombre y teléfono del destinatario",
+"Name und Telefon des Empfängers",
+"Nom et téléphone du destinataire",
+"Nome e telefone do destinatário"
+],
+"Оплату на сайті не беремо. Після підтвердження ми перевіримо фото, назвемо точну вартість і надішлемо реквізити для оплати у вибраному месенджері.": [
+"We do not take payment on the site. After you confirm, we will check the photo, name the exact price and send payment details in your chosen messenger.",
+"No cobramos el pago en la web. Tras tu confirmación revisaremos la foto, indicaremos el precio exacto y enviaremos los datos de pago por el mensajero que elijas.",
+"Eine Zahlung auf der Website nehmen wir nicht an. Nach Ihrer Bestätigung prüfen wir das Foto, nennen den genauen Preis und senden die Zahlungsdaten im gewählten Messenger.",
+"Nous ne prenons pas de paiement sur le site. Après votre confirmation, nous vérifierons la photo, indiquerons le prix exact et enverrons les coordonnées de paiement dans la messagerie choisie.",
+"Não cobramos pagamento no site. Após a sua confirmação, verificaremos a foto, indicaremos o preço exato e enviaremos os dados de pagamento no mensageiro escolhido."
+],
+"умовами замовлення (оферта)": [
+"order terms (offer)",
+"condiciones del pedido (oferta)",
+"Bestellbedingungen (Angebot)",
+"conditions de commande (offre)",
+"condições da encomenda (oferta)"
+],
+"та": [
+"and",
+"y",
+"und",
+"et",
+"e"
+],
+"від": [
+"from",
+"desde",
+"ab",
+"à partir de",
+"desde"
+],
+"Назад": [
+"Back",
+"Atrás",
+"Zurück",
+"Retour",
+"Voltar"
+],
+"Далі": [
+"Next",
+"Siguiente",
+"Weiter",
+"Suivant",
+"Seguinte"
+],
+"Підтвердити замовлення": [
+"Confirm order",
+"Confirmar pedido",
+"Bestellung bestätigen",
+"Confirmer la commande",
+"Confirmar encomenda"
+],
+"Надсилаємо…": [
+"Sending…",
+"Enviando…",
+"Wird gesendet…",
+"Envoi…",
+"A enviar…"
+],
+"Дякуємо, замовлення прийнято!": [
+"Thank you, your order is received!",
+"¡Gracias, hemos recibido tu pedido!",
+"Danke, Ihre Bestellung ist eingegangen!",
+"Merci, votre commande est enregistrée !",
+"Obrigado, a sua encomenda foi recebida!"
+],
+"Номер вашого замовлення:": [
+"Your order number:",
+"Número de tu pedido:",
+"Ihre Bestellnummer:",
+"Numéro de votre commande :",
+"Número da sua encomenda:"
+],
+"Ми перевіримо фото, підтвердимо вартість і надішлемо реквізити для оплати. Щоб не чекати, напишіть нам просто зараз і назвіть номер замовлення.": [
+"We will check the photo, confirm the price and send payment details. To avoid waiting, message us right now and give the order number.",
+"Revisaremos la foto, confirmaremos el precio y enviaremos los datos de pago. Para no esperar, escríbenos ahora mismo indicando el número de pedido.",
+"Wir prüfen das Foto, bestätigen den Preis und senden die Zahlungsdaten. Um nicht zu warten, schreiben Sie uns gleich jetzt und nennen Sie die Bestellnummer.",
+"Nous vérifierons la photo, confirmerons le prix et enverrons les coordonnées de paiement. Pour ne pas attendre, écrivez-nous dès maintenant en indiquant le numéro de commande.",
+"Verificaremos a foto, confirmaremos o preço e enviaremos os dados de pagamento. Para não esperar, escreva-nos já agora indicando o número da encomenda."
+],
+"Ми використовуємо cookies Google Analytics, щоб розуміти, звідки приходять відвідувачі. Без вашої згоди вони вимкнені. Докладніше в": [
+"We use Google Analytics cookies to understand where visitors come from. They are off without your consent. More in the",
+"Usamos cookies de Google Analytics para saber de dónde vienen los visitantes. Sin tu consentimiento están desactivadas. Más información en la",
+"Wir verwenden Google-Analytics-Cookies, um zu verstehen, woher Besucher kommen. Ohne Ihre Zustimmung sind sie deaktiviert. Mehr in der",
+"Nous utilisons les cookies Google Analytics pour comprendre d’où viennent les visiteurs. Sans votre accord, ils sont désactivés. Plus d’informations dans la",
+"Utilizamos cookies do Google Analytics para perceber de onde vêm os visitantes. Sem o seu consentimento estão desativados. Mais informação na"
+],
+"політиці конфіденційності": [
+"privacy policy",
+"política de privacidad",
+"Datenschutzerklärung",
+"politique de confidentialité",
+"política de privacidade"
+],
+"Погоджуюсь": [
+"Accept",
+"Aceptar",
+"Akzeptieren",
+"Accepter",
+"Aceitar"
+],
+"Тільки необхідні": [
+"Necessary only",
+"Solo las necesarias",
+"Nur notwendige",
+"Uniquement nécessaires",
+"Só os necessários"
+],
+"Telegram-нік, телефон або Instagram": [
+"Telegram username, phone or Instagram",
+"Usuario de Telegram, teléfono o Instagram",
+"Telegram-Name, Telefon oder Instagram",
+"Identifiant Telegram, téléphone ou Instagram",
+"Utilizador do Telegram, telefone ou Instagram"
+],
+"Для кого подарунок і коли він потрібен": [
+"Who the gift is for and when it is needed",
+"Para quién es el regalo y cuándo se necesita",
+"Für wen das Geschenk ist und wann es gebraucht wird",
+"Pour qui est le cadeau et pour quand",
+"Para quem é a prenda e quando é necessária"
+],
+"@нік": [
+"@username",
+"@usuario",
+"@benutzername",
+"@identifiant",
+"@utilizador"
+],
+"Наприклад: відділення №12": [
+"For example: branch No. 12",
+"Por ejemplo: sucursal n.º 12",
+"Zum Beispiel: Filiale Nr. 12",
+"Par exemple : agence n° 12",
+"Por exemplo: agência n.º 12"
+],
+"Для кого подарунок, до якої дати, побажання": [
+"Who the gift is for, by what date, your wishes",
+"Para quién es el regalo, para qué fecha, tus deseos",
+"Für wen das Geschenk ist, bis wann, Ihre Wünsche",
+"Pour qui est le cadeau, pour quelle date, vos souhaits",
+"Para quem é a prenda, para que data, os seus desejos"
+],
+"Закрити": [
+"Close",
+"Cerrar",
+"Schließen",
+"Fermer",
+"Fechar"
+],
+"Розділи сторінки": [
+"Page sections",
+"Secciones de la página",
+"Seitenabschnitte",
+"Sections de la page",
+"Secções da página"
+],
+"Кількість людей": [
+"Number of people",
+"Número de personas",
+"Anzahl der Personen",
+"Nombre de personnes",
+"Número de pessoas"
+],
+"Термін": [
+"Term",
+"Plazo",
+"Frist",
+"Délai",
+"Prazo"
+],
+"Бажана дата": [
+"Desired date",
+"Fecha deseada",
+"Gewünschtes Datum",
+"Date souhaitée",
+"Data pretendida"
+],
+"Приклад фігурки обраного стилю": [
+"Example figurine in the chosen style",
+"Figura de ejemplo en el estilo elegido",
+"Beispielfigur im gewählten Stil",
+"Figurine d’exemple dans le style choisi",
+"Figura de exemplo no estilo escolhido"
+],
+"3d.gifts.prints, на початок": [
+"3d.gifts.prints, back to top",
+"3d.gifts.prints, volver arriba",
+"3d.gifts.prints, zurück nach oben",
+"3d.gifts.prints, retour en haut",
+"3d.gifts.prints, voltar ao topo"
+],
+"Прибрати фото": [
+"Remove photo",
+"Quitar foto",
+"Foto entfernen",
+"Supprimer la photo",
+"Remover foto"
+],
+"Додайте хоча б одне фото, з якого зробимо фігурку.": [
+"Add at least one photo to make the figurine from.",
+"Añade al menos una foto con la que hacer la figura.",
+"Fügen Sie mindestens ein Foto hinzu, nach dem die Figur gefertigt wird.",
+"Ajoutez au moins une photo à partir de laquelle faire la figurine.",
+"Adicione pelo menos uma foto a partir da qual fazer a figura."
+],
+"Оберіть дату, до якої потрібна фігурка.": [
+"Choose the date by which you need the figurine.",
+"Elige la fecha para la que necesitas la figura.",
+"Wählen Sie das Datum, bis zu dem Sie die Figur brauchen.",
+"Choisissez la date à laquelle vous avez besoin de la figurine.",
+"Escolha a data até à qual precisa da figura."
+],
+"Вкажіть імʼя.": [
+"Enter your name.",
+"Escribe tu nombre.",
+"Geben Sie Ihren Namen ein.",
+"Indiquez votre prénom.",
+"Indique o seu nome."
+],
+"Вкажіть номер телефону.": [
+"Enter your phone number.",
+"Escribe tu número de teléfono.",
+"Geben Sie Ihre Telefonnummer ein.",
+"Indiquez votre numéro de téléphone.",
+"Indique o seu número de telefone."
+],
+"Вкажіть місто та відділення Нової пошти.": [
+"Enter the city and Nova Poshta branch.",
+"Indica la ciudad y la sucursal de Nova Poshta.",
+"Geben Sie die Stadt und die Nova-Poshta-Filiale an.",
+"Indiquez la ville et l’agence Nova Poshta.",
+"Indique a cidade e a agência Nova Poshta."
+],
+"Потрібна згода з умовами та політикою конфіденційності.": [
+"Agreement to the terms and privacy policy is required.",
+"Es necesario aceptar las condiciones y la política de privacidad.",
+"Die Zustimmung zu den Bedingungen und zur Datenschutzerklärung ist erforderlich.",
+"L’accord avec les conditions et la politique de confidentialité est obligatoire.",
+"É necessário aceitar as condições e a política de privacidade."
+],
+"Секунду, оформлюємо замовлення…": [
+"One moment, placing your order…",
+"Un momento, estamos tramitando tu pedido…",
+"Einen Moment, Ihre Bestellung wird aufgegeben…",
+"Un instant, nous enregistrons votre commande…",
+"Um momento, estamos a registar a sua encomenda…"
+],
+"Обробляємо фото…": [
+"Processing photos…",
+"Procesando fotos…",
+"Fotos werden verarbeitet…",
+"Traitement des photos…",
+"A processar fotos…"
+],
+"Не вдалося надіслати замовлення. Спробуйте ще раз або напишіть нам: Telegram t.me/order_gifts3d чи Instagram 3d.gifts.prints.": [
+"Could not send the order. Try again or message us: Telegram t.me/order_gifts3d or Instagram 3d.gifts.prints.",
+"No se pudo enviar el pedido. Inténtalo de nuevo o escríbenos: Telegram t.me/order_gifts3d o Instagram 3d.gifts.prints.",
+"Die Bestellung konnte nicht gesendet werden. Versuchen Sie es erneut oder schreiben Sie uns: Telegram t.me/order_gifts3d oder Instagram 3d.gifts.prints.",
+"Impossible d’envoyer la commande. Réessayez ou écrivez-nous : Telegram t.me/order_gifts3d ou Instagram 3d.gifts.prints.",
+"Não foi possível enviar a encomenda. Tente novamente ou escreva-nos: Telegram t.me/order_gifts3d ou Instagram 3d.gifts.prints."
+],
+"✅ Усі фото завантажено.": [
+"✅ All photos uploaded.",
+"✅ Todas las fotos se han subido.",
+"✅ Alle Fotos hochgeladen.",
+"✅ Toutes les photos sont envoyées.",
+"✅ Todas as fotos foram carregadas."
+],
+"Ціну підтвердимо після фото": [
+"We will confirm the price after the photo",
+"Confirmaremos el precio tras ver la foto",
+"Den Preis bestätigen wir nach dem Foto",
+"Nous confirmerons le prix après la photo",
+"Confirmaremos o preço depois da foto"
+],
+"Індивідуальний прорахунок": [
+"Individual calculation",
+"Cálculo individual",
+"Individuelle Kalkulation",
+"Calcul individuel",
+"Cálculo individual"
+],
+"Сидячі пози та додатковий декор рахуємо окремо: напишемо вартість після перегляду фото.": [
+"Seated poses and extra décor are priced separately: we will write the price after viewing the photo.",
+"Las poses sentadas y la decoración adicional se calculan aparte: te escribiremos el precio tras ver la foto.",
+"Sitzende Posen und zusätzliche Deko werden separat berechnet: Wir schreiben Ihnen den Preis nach Ansicht des Fotos.",
+"Les poses assises et le décor supplémentaire sont calculés à part : nous vous écrirons le prix après avoir vu la photo.",
+"As poses sentadas e a decoração adicional são calculadas à parte: escrevemos-lhe o preço depois de vermos a foto."
+],
+"Для цього варіанта ціну назвемо після перегляду фото.": [
+"For this option we will name the price after viewing the photo.",
+"Para esta opción indicaremos el precio tras ver la foto.",
+"Für diese Variante nennen wir den Preis nach Ansicht des Fotos.",
+"Pour cette option, nous indiquerons le prix après avoir vu la photo.",
+"Para esta opção indicaremos o preço depois de vermos a foto."
+],
+"Оберіть дату: від неї залежить, чи потрібна доплата за терміновість.": [
+"Choose a date: it determines whether an urgency surcharge applies.",
+"Elige una fecha: de ella depende si se aplica un recargo por urgencia.",
+"Wählen Sie ein Datum: Davon hängt ab, ob ein Eilzuschlag anfällt.",
+"Choisissez une date : elle détermine si un supplément d’urgence s’applique.",
+"Escolha uma data: dela depende se há acréscimo por urgência."
+],
+"Це ціна за стандартний термін. На обрану дату виготовлення термінове: доплату назвемо після перегляду фото.": [
+"This is the price for the standard term. Production for the chosen date is urgent: we will name the surcharge after viewing the photo.",
+"Este es el precio para el plazo estándar. La fabricación para la fecha elegida es urgente: indicaremos el recargo tras ver la foto.",
+"Das ist der Preis für die Standardfrist. Die Fertigung zum gewählten Datum ist eilig: Den Zuschlag nennen wir nach Ansicht des Fotos.",
+"C’est le prix pour le délai standard. La fabrication à la date choisie est urgente : nous indiquerons le supplément après avoir vu la photo.",
+"Este é o preço para o prazo padrão. O fabrico para a data escolhida é urgente: indicaremos o acréscimo depois de vermos a foto."
+],
+"Снігова куля: до 2 людей у кулі. Фігурки пластикові.": [
+"Snow globe: up to 2 people per globe. Figurines are plastic.",
+"Bola de nieve: hasta 2 personas por bola. Las figuras son de plástico.",
+"Schneekugel: bis zu 2 Personen pro Kugel. Die Figuren sind aus Kunststoff.",
+"Boule à neige : jusqu’à 2 personnes par boule. Les figurines sont en plastique.",
+"Bola de neve: até 2 pessoas por bola. As figuras são de plástico."
+],
+"Для кількох улюбленців вказано ціну за кількість фігурок.": [
+"For several pets, the price is for that number of figurines.",
+"Para varias mascotas, el precio es por ese número de figuras.",
+"Bei mehreren Haustieren gilt der Preis für diese Anzahl von Figuren.",
+"Pour plusieurs animaux, le prix est pour ce nombre de figurines.",
+"Para vários animais, o preço é para esse número de figuras."
+],
+"Фігурка:": [
+"Figurine:",
+"Figura:",
+"Figur:",
+"Figurine :",
+"Figura:"
+],
+"Фото:": [
+"Photos:",
+"Fotos:",
+"Fotos:",
+"Photos :",
+"Fotos:"
+],
+"Орієнтовна вартість:": [
+"Estimated price:",
+"Precio orientativo:",
+"Richtpreis:",
+"Prix indicatif :",
+"Preço indicativo:"
+],
+"Контакт:": [
+"Contact:",
+"Contacto:",
+"Kontakt:",
+"Contact :",
+"Contacto:"
+],
+"Доставка:": [
+"Delivery:",
+"Envío:",
+"Lieferung:",
+"Livraison :",
+"Entrega:"
+],
+"Отримувач:": [
+"Recipient:",
+"Destinatario:",
+"Empfänger:",
+"Destinataire :",
+"Destinatário:"
+],
+"Дякуємо! Ми напишемо вам найближчим часом.": [
+"Thank you! We will write to you shortly.",
+"¡Gracias! Te escribiremos en breve.",
+"Danke! Wir schreiben Ihnen in Kürze.",
+"Merci ! Nous vous écrirons très bientôt.",
+"Obrigado! Escreveremos em breve."
+],
+"Вкажіть імʼя та як з вами звʼязатися.": [
+"Enter your name and how to reach you.",
+"Escribe tu nombre y cómo contactarte.",
+"Geben Sie Ihren Namen und Ihren Kontakt ein.",
+"Indiquez votre prénom et comment vous joindre.",
+"Indique o seu nome e como o contactar."
+],
+"Потрібна згода з політикою конфіденційності.": [
+"Agreement to the privacy policy is required.",
+"Es necesario aceptar la política de privacidad.",
+"Die Zustimmung zur Datenschutzerklärung ist erforderlich.",
+"L’accord avec la politique de confidentialité est obligatoire.",
+"É necessário aceitar a política de privacidade."
+]
+};
+  var TOK = {"Реалістична": ["Realistic", "Realista", "Realistisch", "Réaliste", "Realista"], "Мультяшна": ["Cartoon", "Dibujo animado", "Cartoon", "Cartoon", "Cartoon"], "Улюбленець": ["Pet", "Mascota", "Haustier", "Animal", "Animal de estimação"], "Авто": ["Car", "Coche", "Auto", "Voiture", "Carro"], "Снігова куля": ["Snow globe", "Bola de nieve", "Schneekugel", "Boule à neige", "Bola de neve"], "людина": ["person", "persona", "Person", "personne", "pessoa"], "людини": ["people", "personas", "Personen", "personnes", "pessoas"], "людей": ["people", "personas", "Personen", "personnes", "pessoas"], " см": [" cm", " cm", " cm", " cm", " cm"], "пластик": ["plastic", "plástico", "Kunststoff", "plastique", "plástico"], "фотополімер": ["photopolymer", "fotopolímero", "Photopolymer", "photopolymère", "fotopolímero"], "стандартний термін": ["standard term", "plazo estándar", "Standardfrist", "délai standard", "prazo padrão"], "на дату": ["for date", "para la fecha", "zum Datum", "pour la date", "para a data"], " грн": [" UAH", " UAH", " UAH", " UAH", " UAH"], "від ": ["from ", "desde ", "ab ", "à partir de ", "desde "], "підтвердимо після фото": ["to be confirmed after the photo", "se confirmará tras la foto", "wird nach dem Foto bestätigt", "à confirmer après la photo", "a confirmar depois da foto"], "унікальна підставка": ["unique stand", "peana única", "einzigartiger Sockel", "socle unique", "base exclusiva"], "підсвітка": ["backlight", "retroiluminación", "Hintergrundbeleuchtung", "rétroéclairage", "retroiluminação"], "Нова пошта": ["Nova Poshta", "Nova Poshta", "Nova Poshta", "Nova Poshta", "Nova Poshta"], "СИДЯЧІ/ДОДАТКОВИЙ ДЕКОР: індивідуальний прорахунок": ["SEATED/EXTRA DÉCOR: individual calculation", "SENTADAS/DECORACIÓN EXTRA: cálculo individual", "SITZEND/ZUSÄTZLICHE DEKO: individuelle Kalkulation", "ASSISES/DÉCOR SUPPLÉMENTAIRE : calcul individuel", "SENTADAS/DECORAÇÃO EXTRA: cálculo individual"]};
+  var RX = [["^Завантажуємо фото: (\\d+) з (\\d+)\\. Не закривайте сторінку\\.$", ["Uploading photos: $1 of $2. Please keep this page open.", "Subiendo fotos: $1 de $2. No cierres esta página.", "Fotos werden hochgeladen: $1 von $2. Bitte lassen Sie die Seite geöffnet.", "Envoi des photos : $1 sur $2. Gardez cette page ouverte.", "A carregar fotos: $1 de $2. Mantenha esta página aberta."]], ["^Не всі фото завантажились \\((\\d+) з (\\d+)\\)\\. Надішліть решту у чаті, вказавши номер замовлення\\.$", ["Not all photos uploaded ($1 of $2). Send the rest in chat, quoting your order number.", "No se subieron todas las fotos ($1 de $2). Envía el resto por chat indicando tu número de pedido.", "Nicht alle Fotos wurden hochgeladen ($1 von $2). Senden Sie den Rest im Chat und nennen Sie Ihre Bestellnummer.", "Toutes les photos n’ont pas été envoyées ($1 sur $2). Envoyez le reste par chat en indiquant votre numéro de commande.", "Nem todas as fotos foram carregadas ($1 de $2). Envie as restantes no chat, indicando o número da encomenda."]], ["^У ціну включено доплату за термінове виготовлення \\(\\+(\\d+)%\\)\\.$", ["The price includes a surcharge for urgent production (+$1%).", "El precio incluye un recargo por fabricación urgente (+$1 %).", "Im Preis ist ein Zuschlag für eilige Fertigung enthalten (+$1 %).", "Le prix inclut un supplément pour fabrication urgente (+$1 %).", "O preço inclui um acréscimo por fabrico urgente (+$1%)."]], ["^Ціни в (\\S+) орієнтовні, за курсом НБУ \\(1 \\S+ = (\\S+) грн\\)\\. Рахунок виставляємо в гривнях\\.$", ["Prices in $1 are approximate, at the NBU rate (1 $1 = $2 UAH). The invoice is issued in UAH.", "Los precios en $1 son orientativos, según el tipo de cambio del NBU (1 $1 = $2 UAH). La factura se emite en UAH.", "Preise in $1 sind Richtwerte nach dem NBU-Kurs (1 $1 = $2 UAH). Die Rechnung wird in UAH ausgestellt.", "Les prix en $1 sont indicatifs, au taux de la NBU (1 $1 = $2 UAH). La facture est émise en UAH.", "Os preços em $1 são indicativos, à taxa do NBU (1 $1 = $2 UAH). A fatura é emitida em UAH."]], ["^🔥 Акція (.*)$", ["🔥 Sale $1", "🔥 Oferta $1", "🔥 Aktion $1", "🔥 Promo $1", "🔥 Promoção $1"]]].map(function (r) { return [new RegExp(r[0]), r[1]]; });
+  var META = {"en": ["3D figurine from your photo | 3d.gifts.prints", "Personalised 3D figurine from your photo: a gift for a couple, family, parents or friends. Over 1,000 figurines made."], "es": ["Figura 3D a partir de tu foto | 3d.gifts.prints", "Figura 3D personalizada a partir de tu foto: un regalo para pareja, familia, padres o amigos. Más de 1000 figuras hechas."], "de": ["3D-Figur nach Ihrem Foto | 3d.gifts.prints", "Personalisierte 3D-Figur nach Ihrem Foto: ein Geschenk für Paare, Familie, Eltern oder Freunde. Über 1000 gefertigte Figuren."], "fr": ["Figurine 3D à partir de votre photo | 3d.gifts.prints", "Figurine 3D personnalisée à partir de votre photo : un cadeau pour un couple, une famille, des parents ou des amis. Plus de 1000 figurines réalisées."], "pt": ["Figura 3D a partir da sua foto | 3d.gifts.prints", "Figura 3D personalizada a partir da sua foto: uma prenda para casal, família, pais ou amigos. Mais de 1000 figuras feitas."]};
   function detect() {
     var saved = ''; try { saved = localStorage.getItem('lang') || ''; } catch (e) {}
     if (LANGS.indexOf(saved) >= 0) return saved;
@@ -152,23 +1341,24 @@
     for (var i = 0; i < ls.length; i++) {
       var c = String(ls[i]).toLowerCase().slice(0, 2);
       if (c === 'uk' || c === 'ru') return 'uk';
-      if (c === 'en') return 'en';
+      if (IDX[c] !== undefined) return c;
     }
-    return 'en'; // невідома мова → англійська; українська лишається для uk/ru
+    return 'en'; // невідома мова → англійська
   }
   var lang = detect();
   var toks = Object.keys(TOK).sort(function (a, b) { return b.length - a.length; });
   function T(s, l) {
     l = l || lang; if (l === 'uk' || s == null) return s;
-    var raw = String(s), k = raw.replace(/\s+/g, ' ').trim(); if (!k) return raw;
+    var raw = String(s), core = raw.trim(), k = raw.replace(/\s+/g, ' ').trim(); if (!k) return raw;
     var i = IDX[l], e = D[k] || D[k.replace(/\u00a0/g, ' ')];
-    if (e) return raw.replace(k, e[i]);
-    for (var r = 0; r < RX.length; r++) { var m = k.match(RX[r][0]); if (m) return raw.replace(k, k.replace(RX[r][0], RX[r][1][i])); }
+    if (e) return raw.replace(core, e[i]);
+    for (var r = 0; r < RX.length; r++) { var m = k.match(RX[r][0]); if (m) return raw.replace(core, k.replace(RX[r][0], RX[r][1][i])); }
     if (!/[А-Яа-яІіЇїЄєҐґ]/.test(k)) return raw;
     var out = k; toks.forEach(function (t) { if (out.indexOf(t) >= 0) out = out.split(t).join(TOK[t][i]); });
-    return out === k ? raw : raw.replace(k, out);
+    return out === k ? raw : raw.replace(core, out);
   }
   window.T = T; window.getLang = function () { return lang; };
+  window.langCurrency = function () { return lang === 'uk' ? 'UAH' : lang === 'en' ? 'USD' : 'EUR'; };
   var ATTRS = ['placeholder', 'aria-label', 'alt', 'title'];
   function node(n) {
     if (n.nodeType === 3) {
@@ -176,7 +1366,7 @@
       if (n.__uk === undefined || (n.__tr !== n.nodeValue)) { n.__uk = n.nodeValue; }
       var v = lang === 'uk' ? n.__uk : T(n.__uk); n.__tr = v; if (n.nodeValue !== v) n.nodeValue = v;
     } else if (n.nodeType === 1) {
-      if (/^(SCRIPT|STYLE)$/.test(n.nodeName)) return;
+      if (/^(SCRIPT|STYLE)$/.test(n.nodeName) || (n.hasAttribute && n.hasAttribute('data-noi18n'))) return;
       ATTRS.forEach(function (a) { if (n.hasAttribute && n.hasAttribute(a)) {
         var key = '__uk_' + a; var cur = n.getAttribute(a);
         if (n[key] === undefined || n['__tr_' + a] !== cur) n[key] = cur;
@@ -185,31 +1375,42 @@
       for (var c = n.firstChild; c; c = c.nextSibling) node(c);
     }
   }
-  var busy = false, mo;
+  var busy = false;
   function run(root) { busy = true; try { node(root || document.body); } finally { busy = false; } }
   function meta() {
     document.documentElement.lang = lang;
-    var M = { en: ['3D figurine from your photo | 3d.gifts.prints', 'Personalised 3D figurine from your photo: a gift for a couple, family, parents or friends. Over 1,000 figurines made.'],
-      pl: ['Figurka 3D według Twojego zdjęcia | 3d.gifts.prints', 'Spersonalizowana figurka 3D ze zdjęcia: prezent dla pary, rodziny, rodziców lub przyjaciół. Ponad 1000 wykonanych figurek.'] };
     if (!document.__ukTitle) document.__ukTitle = [document.title, (document.querySelector('meta[name=description]') || {}).content];
-    var t = lang === 'uk' ? document.__ukTitle : M[lang]; document.title = t[0];
+    var t = lang === 'uk' ? document.__ukTitle : META[lang]; document.title = t[0];
     var d = document.querySelector('meta[name=description]'); if (d && t[1]) d.content = t[1];
   }
-  function setLang(l) {
-    lang = l; try { localStorage.setItem('lang', l); } catch (e) {}
-    [].forEach.call(document.querySelectorAll('#lang [data-l]'), function (b) { b.classList.toggle('on', b.getAttribute('data-l') === l); b.setAttribute('aria-pressed', b.getAttribute('data-l') === l); });
-    meta(); run();
+  // Вибір мови: зміна мови = нова валюта, тому сторінку перезавантажуємо (ціни перемальовуються)
+  function choose(l) { try { localStorage.setItem('lang', l); localStorage.removeItem('cur'); } catch (e) {} if (l !== lang) location.reload(); }
+  function ui() {
+    var box = document.getElementById('lang'); if (!box) return;
+    box.innerHTML = '';
+    var cur = document.createElement('button'); cur.type = 'button'; cur.className = 'lcur'; cur.setAttribute('data-noi18n', '1'); cur.setAttribute('aria-haspopup', 'listbox'); cur.setAttribute('aria-expanded', 'false');
+    cur.title = NAMES[lang]; cur.innerHTML = '<img src="img/flags/' + FLAG[lang] + '.svg" width="26" height="17" alt=""><span class="car" aria-hidden="true">▾</span><span class="sr">' + NAMES[lang] + '</span>';
+    var ul = document.createElement('ul'); ul.className = 'lmenu'; ul.setAttribute('role', 'listbox'); ul.hidden = true; ul.setAttribute('data-noi18n', '1');
+    LANGS.forEach(function (l) {
+      var li = document.createElement('li'); li.setAttribute('role', 'option'); li.setAttribute('aria-selected', l === lang);
+      li.innerHTML = '<button type="button" data-l="' + l + '"><img src="img/flags/' + FLAG[l] + '.svg" width="26" height="17" alt=""><span>' + NAMES[l] + '</span></button>';
+      li.firstChild.addEventListener('click', function () { choose(l); ul.hidden = true; });
+      ul.appendChild(li);
+    });
+    cur.addEventListener('click', function (e) { e.stopPropagation(); ul.hidden = !ul.hidden; cur.setAttribute('aria-expanded', String(!ul.hidden)); });
+    document.addEventListener('click', function () { ul.hidden = true; cur.setAttribute('aria-expanded', 'false'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ul.hidden = true; });
+    box.appendChild(cur); box.appendChild(ul);
   }
-  window.setLang = setLang;
   function start() {
-    [].forEach.call(document.querySelectorAll('#lang [data-l]'), function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-l')); }); });
-    mo = new MutationObserver(function (ms) {
+    ui(); meta();
+    var mo = new MutationObserver(function (ms) {
       if (busy || lang === 'uk') return;
       busy = true;
       try { ms.forEach(function (m) { if (m.type === 'characterData') node(m.target); else m.addedNodes.forEach(function (a) { node(a); }); }); } finally { busy = false; }
     });
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
-    setLang(lang);
+    run();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
