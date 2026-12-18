@@ -412,3 +412,5 @@ body.pbon{padding-bottom:84px}
 .paycard p{margin:6px 0}.paycard[hidden],#payBox[hidden]{display:none}
 .btn-copy{margin-left:8px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 #payBox .cta{margin:8px 0}
+#payBox .btn.sel{box-shadow:0 0 0 3px var(--acc)}
+.pulse{animation:cpulse 1.2s ease 2}@keyframes cpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}

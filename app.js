@@ -374,7 +374,7 @@
     function setupPay(amount, id) {
       lastOrderId = id; payNotified = false;
       var box2 = document.getElementById('payBox'), ok = amount > 0 && PAY.name && (PAY.card || PAY.iban);
-      box2.hidden = !ok; document.getElementById('payCard').hidden = true; document.getElementById('payLaterTxt').hidden = !!ok && false;
+      box2.hidden = !ok; document.getElementById('payCard').hidden = true; document.getElementById('payLaterTxt').hidden = !!ok; document.getElementById('payNow').classList.remove('sel'); document.getElementById('payLater').classList.remove('sel'); document.getElementById('doneCta').classList.remove('pulse');
       if (!ok) return;
       document.getElementById('payAmt').textContent = amount.toLocaleString('uk-UA') + ' грн';
       document.getElementById('payName').textContent = PAY.name;
@@ -384,11 +384,16 @@
       document.getElementById('payCode').textContent = PAY.code; document.getElementById('payBank').textContent = PAY.bank; document.getElementById('payPurpose').textContent = PAY.purpose;
     }
     document.getElementById('payNow').addEventListener('click', function () {
-      document.getElementById('payCard').hidden = false; document.getElementById('payLaterTxt').hidden = true; track('click_pay_now');
+      document.getElementById('payCard').hidden = false; document.getElementById('payLaterTxt').hidden = true; track('click_pay_now'); document.getElementById('payNow').classList.add('sel'); document.getElementById('payLater').classList.remove('sel');
       if (lastOrderId && !payNotified) { payNotified = true; // повідомляємо бота: адмін побачить 💳 і чекатиме скрін оплати
         fetch(FORM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'site_order_pay', key: FORM_KEY, id: lastOrderId }), redirect: 'follow' }).catch(function () {}); }
     });
-    document.getElementById('payLater').addEventListener('click', function () { document.getElementById('payCard').hidden = true; document.getElementById('payLaterTxt').hidden = false; track('click_pay_later'); });
+    document.getElementById('payLater').addEventListener('click', function () {
+      document.getElementById('payCard').hidden = true; document.getElementById('payLaterTxt').hidden = false; track('click_pay_later');
+      document.getElementById('payLater').classList.add('sel'); document.getElementById('payNow').classList.remove('sel');
+      var c = document.getElementById('doneCta'); c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse');
+      c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
     [].forEach.call(document.querySelectorAll('.btn-copy'), function (b) { b.addEventListener('click', function () {
       var t = document.getElementById(b.getAttribute('data-copy')).textContent; if (navigator.clipboard) navigator.clipboard.writeText(t.replace(/\s/g, ''));
       b.textContent = 'Скопійовано'; setTimeout(function () { b.textContent = 'Копіювати'; }, 1500); }); });
