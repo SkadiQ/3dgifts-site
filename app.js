@@ -14,7 +14,8 @@
   var RATE_CAP = { EUR: 48.43, USD: 45.25 };
   function eff(c) { return Math.min(RATES[c], RATE_CAP[c]); }
   var CUR = window.langCurrency ? window.langCurrency() : 'UAH'; // валюта залежить від мови: uk = грн, en = $, es/de/fr/pt = €
-  try { var rc = JSON.parse(localStorage.getItem('rates') || 'null'); if (rc && rc.day === new Date().toISOString().slice(0, 10) && rc.EUR > 0 && rc.USD > 0) { RATES.EUR = rc.EUR; RATES.USD = rc.USD; } else if (CUR !== 'UAH' || true) {
+  var LIVE_RATES = false; // false = курс ЗАФІКСОВАНО (RATES вище), НБУ не опитуємо. true = брати свіжий курс НБУ (з межею RATE_CAP)
+  if (LIVE_RATES) try { var rc = JSON.parse(localStorage.getItem('rates') || 'null'); if (rc && rc.day === new Date().toISOString().slice(0, 10) && rc.EUR > 0 && rc.USD > 0) { RATES.EUR = rc.EUR; RATES.USD = rc.USD; } else if (CUR !== 'UAH' || true) {
     Promise.all(['EUR', 'USD'].map(function (c) { return fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=' + c + '&json').then(function (r) { return r.json(); }).then(function (j) { return j[0].rate; }); }))
       .then(function (r) {
         if (!(r[0] > 0 && r[1] > 0)) return;
