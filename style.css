@@ -290,3 +290,39 @@ body,.sub,.cards span,.steps p,details p{color:#1f3248}
 .onav .btn{flex:1}
 .onav [hidden]{display:none}
 .odone h3{margin:0 0 8px;font-size:22px}
+
+.warn{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff6dc;border:1px solid #E6C76E;font-size:14px;line-height:1.45}
+.dateinp{display:block;margin-top:10px;font:inherit;font-size:16px;padding:12px 14px;border:2px solid #c9d6d6;border-radius:12px;min-height:48px;width:100%;max-width:260px}
+.dateinp[hidden]{display:none}
+.btn:disabled{opacity:.65;cursor:wait;filter:grayscale(.3)}
+.ocol>.cg:last-child,.ocol>.sub:last-child{margin-bottom:0}
+/* ВЕБ-версія: нормальна розкладка на широких екранах */
+@media(min-width:900px){
+  .modal-box.wide{max-width:1020px;padding:32px 36px 28px}
+  .modal-box.wide h2{font-size:30px}
+  .osteps{font-size:15px;max-width:640px}
+  .ocols{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}
+  .ostep[data-step="2"]{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-content:start}
+  .ostep[data-step="2"] .oh,.ostep[data-step="2"] label:last-of-type,.ostep[data-step="2"] label.chk,.ostep[data-step="2"] #oRecvBox{grid-column:1/-1}
+  .ostep[data-step="2"][hidden]{display:none}
+  .ostep[data-step="3"]{max-width:640px}
+  .ocol:last-child{position:sticky;top:0;background:var(--tint);border-radius:18px;padding:18px 20px}
+  .ocol:last-child .cres{background:#fff}
+  .onav{justify-content:flex-end}.onav .btn{flex:0 0 auto;min-width:220px}
+  .chipb{font-size:16px}
+  /* калькулятор: фото ліворуч, вибір праворуч */
+  #calc .cwide{max-width:1040px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 44px;align-items:start}
+  #calc .cwide>*{grid-column:2}
+  #calc .cwide>h2,#calc .cwide>.sub:first-of-type{grid-column:1/-1}
+  #calc .cwide>.cphoto{grid-column:1;grid-row:3/14;position:sticky;top:150px;margin:0}
+  #calc .cwide>.cphoto img{max-height:560px}
+  #calc .cwide>.btn{max-width:420px}
+}
+
+.lang{display:flex;gap:6px;margin:0 8px 0 auto;flex:none}
+.lg{display:inline-flex;border:2px solid #c9d6d6;border-radius:99px;overflow:hidden;background:#fff}
+.lg button{font:inherit;font-weight:700;font-size:13px;padding:6px 9px;min-width:34px;min-height:36px;border:0;background:none;color:var(--ink);cursor:pointer}
+.lg button.on{background:var(--acc);color:#fff}
+@media(max-width:480px){.lang{gap:4px;margin-left:auto}.lg button{padding:6px 6px;min-width:30px;font-size:12px}.brand .bt small{display:none}}
+.upl input{display:none!important}
+.upl{background:#fff;border:2px solid var(--acc);color:var(--acc);padding:12px 22px;min-height:48px;width:auto}

@@ -6,6 +6,36 @@
   var FORM_KEY = 'sf_aa4045df531c7e7d27e92595'; // публічний ключ форми (не секрет)
   var PAIRS = 8, REVIEWS = 6;
 
+  // ---- Валюти: гривня, євро, долар. Ціни в боті й у замовленні ЗАВЖДИ в гривнях; євро/долар лише показ «орієнтовно». ----
+  // Курс береться з відкритого API НБУ при відкритті сторінки (кеш на добу); запасний курс нижче на випадок, якщо НБУ не відповість.
+  var RATES = { EUR: 48.43, USD: 45.25 }; // запасний курс (НБУ, 18.12.2026): скільки гривень за 1 одиницю
+  var CUR = (function () {
+    var c = ''; try { c = localStorage.getItem('cur') || ''; } catch (e) {}
+    if (['UAH', 'EUR', 'USD'].indexOf(c) < 0) {
+      var L = window.getLang ? window.getLang() : 'uk';
+      if (L === 'uk') c = 'UAH';
+      else { var reg = String((navigator.language || '').split('-')[1] || '').toUpperCase(); c = /^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE)$/.test(reg) ? 'EUR' : 'USD'; }
+    }
+    return c;
+  })();
+  try { var rc = JSON.parse(localStorage.getItem('rates') || 'null'); if (rc && rc.day === new Date().toISOString().slice(0, 10) && rc.EUR > 0 && rc.USD > 0) { RATES.EUR = rc.EUR; RATES.USD = rc.USD; } else if (CUR !== 'UAH' || true) {
+    Promise.all(['EUR', 'USD'].map(function (c) { return fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=' + c + '&json').then(function (r) { return r.json(); }).then(function (j) { return j[0].rate; }); }))
+      .then(function (r) {
+        if (!(r[0] > 0 && r[1] > 0)) return;
+        localStorage.setItem('rates', JSON.stringify({ day: new Date().toISOString().slice(0, 10), EUR: r[0], USD: r[1] }));
+        if (CUR !== 'UAH' && !sessionStorage.getItem('rr')) { sessionStorage.setItem('rr', '1'); location.reload(); } // перемалювати ціни за свіжим курсом (один раз)
+      }).catch(function () {});
+  } } catch (eR) {}
+  function curNote() { if (CUR === 'UAH') return ''; var sy = CUR === 'EUR' ? '€' : '$'; return ' Ціни в ' + sy + ' орієнтовні, за курсом НБУ (1 ' + sy + ' = ' + RATES[CUR].toFixed(2).replace('.', ',') + ' грн). Рахунок виставляємо в гривнях.'; }
+  function setNote(el, a, b) { el.textContent = ''; el.appendChild(document.createTextNode(a || '')); if (b) el.appendChild(document.createTextNode(b)); } // два текстові вузли: кожен перекладається окремо
+  function grp(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
+  function conv(n) { return CUR === 'UAH' ? n : Math.round(n / RATES[CUR]); }
+  function money(n) { return CUR === 'UAH' ? grp(n) + ' грн' : '≈\u00a0' + (CUR === 'EUR' ? '€' : '$') + grp(conv(n)); }
+  function moneyNum(n) { return CUR === 'UAH' ? grp(n) : money(n); }
+  window.Money = { set: setNote, note: curNote, cur: function () { return CUR; }, money: money, num: moneyNum, rate: function () { return RATES; } };
+  var STD_DAYS = 21;        // стандартний термін виготовлення: 2–3 тижні; на дату раніше за це = термінове
+  var URGENT_PCT = null;    // TODO власник: доплата за терміновість у %, напр. 20. Поки null: на термінову дату сайт пише «доплату назвемо після фото»
+
   // ======== ЦІНИ Й ПОДАРУНОК: усе налаштовується тут. Дата ФІКСОВАНА (не таймер, що перезапускається). ========
   // Чернетка для власника: відкрити сторінку з ?draft. Без параметра діють значення нижче.
   // Акція повернута 16.12.2026 за проханням власника: закреслена звичайна ціна = акційна x1,5; дата кінця ФІКСОВАНА; після неї сайт показує звичайні ціни (x1,5), тож продаж має йти за ними.
@@ -18,7 +48,7 @@
   var PROMO_UNTIL = '2026-12-21T23:59:59+02:00', REG_K = 1.5; // кінець акції (Київ); звичайна ціна = акційна x REG_K
   var promoLive = PROMO_ON && Date.now() < new Date(PROMO_UNTIL).getTime();
   function regular(p) { return Math.round(p * REG_K); }
-  function priceHtml(p) { var f = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }; return promoLive ? '<s>' + f(regular(p)) + '</s><span class="cur">' + f(p) + ' грн</span>' : '<span class="cur">' + f(regular(p)) + ' грн</span>'; }
+  function priceHtml(p) { return promoLive ? '<s>' + moneyNum(regular(p)) + '</s><span class="cur">' + money(p) + '</span>' : '<span class="cur">' + money(regular(p)) + '</span>'; }
   var PRICES = [ // ціни «від», грн (Знания/Цены.md)
     { name: 'Реалістична фігурка', from: 2000 },
     { name: 'Мультяшна фігурка', from: 1800 },
@@ -43,7 +73,7 @@
     var list = document.getElementById('plist'), sets = document.getElementById('sets'), bar = document.getElementById('topbar');
     PRICES.forEach(function (p) {
       var li = document.createElement('li');
-      li.innerHTML = '<span class="nm">' + p.name + '</span><span class="pr">' + (promoLive ? '<s>' + fmt(regular(p.from)) + '</s>' : '') + '<span class="cur">від ' + fmt(promoLive ? p.from : regular(p.from)) + ' грн</span></span>';
+      li.innerHTML = '<span class="nm">' + p.name + '</span><span class="pr">' + (promoLive ? '<s>' + moneyNum(regular(p.from)) + '</s>' : '') + '<span class="cur">від ' + money(promoLive ? p.from : regular(p.from)) + '</span></span>';
       list.appendChild(li);
     });
     if (SETS_ON) {
@@ -181,20 +211,27 @@
       .then(function () { btn.disabled = false; });
   });
 
+  [].forEach.call(document.querySelectorAll('#cur [data-c]'), function (b) {
+    b.classList.toggle('on', b.getAttribute('data-c') === CUR); b.setAttribute('aria-pressed', b.getAttribute('data-c') === CUR);
+    b.addEventListener('click', function () { try { localStorage.setItem('cur', b.getAttribute('data-c')); } catch (e) {} location.reload(); });
+  });
   // ---- Оформлення замовлення: 3 кроки (фігурка → контакти й доставка → підтвердження) ----
   (function () {
     var box = document.getElementById('order'), form = document.getElementById('orderForm'), msg = document.getElementById('oMsg');
     var next = document.getElementById('oNext'), back = document.getElementById('oBack'), steps = [].slice.call(form.querySelectorAll('.ostep'));
     var pills = [].slice.call(document.querySelectorAll('#oSteps li')), thumbs = document.getElementById('oThumbs'), files = document.getElementById('oFiles');
-    var C, st, ppl = 1, size = 10, mat = 'plastic', xS = false, xL = false, step = 0, photos = [], t0 = 0, sending = false;
+    var C, st, ppl = 1, size = 10, mat = 'plastic', term = 'std', date = '', indiv = false, xS = false, xL = false, step = 0, photos = [], t0 = 0, sending = false;
     var LS = 'order_draft_v1';
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
     function showPrice() { return !document.getElementById('calc').hidden; }
     function sizes() { return st.globe ? [0] : st.single ? Object.keys(st.single).map(Number) : st.sizes; }
-    function sum() { return C.priceOf(st, ppl, size, xS, xL, mat); }
+    function quote() { return C.quote(st, ppl, size, xS, xL, mat, term, date, indiv); }
+    function sum() { return quote().p; }
     function what() {
       var t = st.name + (st.people > 1 ? ', ' + ppl + ' ' + (ppl === 1 ? 'людина' : ppl < 5 ? 'людини' : 'людей') : '') + (st.globe ? '' : ', ' + size + ' см') + (st.globe ? ' (пластик)' : (mat === 'poly' ? ', фотополімер' : ', пластик'));
       if (st.globe) t += (xS ? ', унікальна підставка' : '') + (xL ? ', підсвітка' : '');
+      t += term === 'date' && date ? '; на дату ' + date.split('-').reverse().join('.') : '; стандартний термін';
+      if (indiv) t += '; СИДЯЧІ/ДОДАТКОВИЙ ДЕКОР: індивідуальний прорахунок';
       return t;
     }
     function chips(el, items, cur, pick) {
@@ -205,14 +242,13 @@
         b.addEventListener('click', function () { pick(it.v); }); el.appendChild(b);
       });
     }
-    function priceTxt() { var p = sum(); if (p == null) return 'підтвердимо після фото'; return (C.promoLive() ? '<s>' + fmt(C.regular(p)) + '</s> ' : '') + fmt(p) + ' грн'; }
+    function priceTxt() { return C.qHtml(quote()); }
     function render() {
       var zs = sizes(); if (zs.indexOf(size) < 0) size = zs[0];
       if (ppl > st.people) ppl = st.people;
       chips(document.getElementById('oStyle'), C.STYLES.map(function (x) { return { v: x.id, t: x.name }; }), st.id, function (v) { st = C.STYLES.filter(function (x) { return x.id === v; })[0]; render(); });
-      if (!C.polyOk(st)) mat = 'plastic';
-      document.getElementById('oMatBox').hidden = !C.polyOk(st);
-      if (C.polyOk(st)) chips(document.getElementById('oMat'), [{ v: 'plastic', t: 'Пластик' }, { v: 'poly', t: 'Фотополімер (краща якість)' }], mat, function (v) { mat = v; render(); });
+      document.getElementById('oMatBox').hidden = !!st.globe;
+      if (!st.globe) chips(document.getElementById('oMat'), [{ v: 'plastic', t: 'Пластик' }, { v: 'poly', t: 'Фотополімер (краща якість)' }], mat, function (v) { mat = v; render(); });
       document.getElementById('oPeopleBox').hidden = st.people === 1;
       if (st.people > 1) chips(document.getElementById('oPeople'), [1, 2, 3, 4].slice(0, st.people).map(function (n) { return { v: n, t: String(n) }; }), ppl, function (v) { ppl = v; render(); });
       document.getElementById('oSizeBox').hidden = !!st.globe;
@@ -226,9 +262,13 @@
           b.onclick = function () { if (x[1] === 'S') xS = !xS; else xL = !xL; render(); }; ex.appendChild(b);
         });
       }
+      chips(document.getElementById('oTerm'), [{ v: 'std', t: 'Стандартний термін (2–3 тижні)' }, { v: 'date', t: 'На конкретну дату' }], term, function (v) { term = v; render(); });
+      var dEl = document.getElementById('oDate'); dEl.hidden = term !== 'date';
+      var mn = new Date(); mn.setDate(mn.getDate() + 3); dEl.min = mn.toISOString().slice(0, 10); if (dEl.value !== date) dEl.value = date;
+      var iB = document.getElementById('oIndiv'); iB.classList.toggle('on', indiv); iB.setAttribute('aria-checked', indiv);
       var pb = document.getElementById('oPriceBox'); pb.hidden = !showPrice();
       document.getElementById('oPrice').innerHTML = priceTxt();
-      document.getElementById('oNote').textContent = showPrice() ? (mat === 'poly' ? 'Фотополімер: вища деталізація. Точну вартість підтвердимо після перегляду фото.' : 'Точну вартість підтвердимо після перегляду фото.') : 'Вартість підтвердимо після перегляду фото.';
+      Money.set(document.getElementById('oNote'), (showPrice() ? C.qNote(quote()) : '') || 'Точну вартість підтвердимо після перегляду фото.', showPrice() ? Money.note() : '');
     }
     function go(n) {
       step = n; steps.forEach(function (el, i) { el.hidden = i !== n; }); pills.forEach(function (p, i) { p.classList.toggle('on', i === n); });
@@ -239,6 +279,7 @@
     function err(t) { msg.textContent = t; msg.className = 'msg err'; }
     function val() {
       var f = form;
+      if (step === 0 && term === 'date' && !date) { err('Оберіть дату, до якої потрібна фігурка.'); return false; }
       if (step === 0 && !photos.length) { err('Додайте хоча б одне фото, з якого зробимо фігурку.'); return false; }
       if (step === 1) {
         if (!f.name.value.trim()) { err('Вкажіть імʼя.'); return false; }
@@ -289,11 +330,13 @@
       list.reduce(function (p, f) { return p.then(function () { return compress(f).then(function (d) { photos.push(d); }, function () {}); }); }, Promise.resolve())
         .then(function () { drawThumbs(); msg.textContent = ''; });
     });
+    document.getElementById('oDate').addEventListener('change', function () { date = this.value; render(); });
+    document.getElementById('oIndiv').addEventListener('click', function () { indiv = !indiv; render(); });
     form.other.addEventListener('change', function () { document.getElementById('oRecvBox').hidden = !form.other.checked; });
     function open(fromCalc) {
       C = window.SiteCalc; if (!C) return;
       var s0 = C.state(); st = C.STYLES.filter(function (x) { return x.id === s0.id; })[0] || C.STYLES[0];
-      if (fromCalc) { ppl = s0.ppl; size = s0.size; xS = s0.stand; xL = s0.light; mat = s0.mat; }
+      if (fromCalc) { ppl = s0.ppl; size = s0.size; xS = s0.stand; xL = s0.light; mat = s0.mat; term = s0.term; date = s0.date; indiv = s0.indiv; }
       render(); go(0); box.hidden = false; t0 = Date.now(); document.body.style.overflow = 'hidden'; track('order_open');
     }
     function close() { box.hidden = true; document.body.style.overflow = ''; }
@@ -305,16 +348,16 @@
     next.addEventListener('click', function () {
       if (sending || !val()) return;
       if (step < 2) { track('order_step' + (step + 2)); go(step + 1); return; }
-      sending = true; next.disabled = true; msg.textContent = 'Надсилаємо замовлення…'; msg.className = 'msg';
-      var f = form;
-      var body = JSON.stringify({
-        action: 'site_order', key: FORM_KEY, consent: true, website: f.website.value,
+      sending = true; next.disabled = true; next.textContent = 'Надсилаємо…'; msg.textContent = 'Секунду, оформлюємо замовлення…'; msg.className = 'msg';
+      var f = form, mine = photos.slice();
+      var base = { key: FORM_KEY, consent: true, website: f.website.value };
+      var body = JSON.stringify(Object.assign({ action: 'site_order' }, base, {
         name: f.name.value.trim(), phone: f.phone.value.trim(), messenger: mess(), what: what(), sum: showPrice() ? (sum() || 0) : 0,
         city: f.city.value.trim(), branch: f.branch.value.trim(), receiver: f.other.checked ? f.receiver.value.trim() : '', comment: f.comment.value.trim(),
-        photos: photos, utm_source: utm.utm_source, utm_campaign: utm.utm_campaign, utm_medium: utm.utm_medium, page: location.hostname + location.pathname, fill_ms: Date.now() - t0
-      });
-      fetch(FORM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, redirect: 'follow' })
-        .then(function (r) { return r.json(); })
+        photos_count: mine.length, utm_source: utm.utm_source, utm_campaign: utm.utm_campaign, utm_medium: utm.utm_medium, page: location.hostname + location.pathname, fill_ms: Date.now() - t0
+      }));
+      function post(b) { return fetch(FORM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: b, redirect: 'follow' }).then(function (r) { return r.json(); }); }
+      post(body)
         .then(function (j) {
           if (!(j && j.ok)) throw new Error(j && j.error);
           track('order_submit');
@@ -322,11 +365,21 @@
           document.getElementById('oNum').textContent = j.id || '';
           document.getElementById('oTg').href = 'https://t.me/order_gifts3d?text=' + encodeURIComponent('Вітаю! Моє замовлення з сайту № ' + (j.id || ''));
           form.reset(); photos = []; drawThumbs();
+          // фото вантажимо у фоні, щоб клієнт не чекав: по одному запиту на фото, паралельно
+          var st2 = document.getElementById('oPhotoState'), done = 0, fail = 0;
+          if (!mine.length || j.duplicate) { st2.hidden = true; return; }
+          st2.hidden = false; st2.textContent = 'Завантажуємо фото: 0 з ' + mine.length + '. Не закривайте сторінку.';
+          function upd() { st2.textContent = (done + fail < mine.length) ? 'Завантажуємо фото: ' + done + ' з ' + mine.length + '. Не закривайте сторінку.' : (fail ? 'Не всі фото завантажились (' + done + ' з ' + mine.length + '). Надішліть решту у чаті, вказавши номер замовлення.' : '✅ Усі фото завантажено.'); }
+          mine.forEach(function (p, i) {
+            post(JSON.stringify(Object.assign({ action: 'site_order_photo' }, base, { id: j.id, idx: i + 1, total: mine.length, photo: p })))
+              .then(function (r) { if (r && r.ok) done++; else fail++; }, function () { fail++; }).then(upd);
+          });
         })
         .catch(function () {
           err('Не вдалося надіслати замовлення. Спробуйте ще раз або напишіть нам: Telegram t.me/order_gifts3d чи Instagram 3d.gifts.prints.');
+          next.textContent = 'Підтвердити замовлення';
         })
-        .then(function () { sending = false; next.disabled = false; });
+        .then(function () { sending = false; next.disabled = false; if (!form.hidden) next.textContent = 'Підтвердити замовлення'; });
     });
   })();
 
@@ -345,8 +398,33 @@
     var POLY = { 10: 2250, 15: 3000, 20: 4500, 25: 6000 }; // фотополімер, реалістична, 1 людина (Знания/Цены.md)
     function polyOk(S) { return S.id === 'real'; }
     function priceOf(S, n, z, xs, xl, mat) { if (mat === 'poly') return (polyOk(S) && n === 1) ? POLY[z] : null; return S.globe ? 4500 + (n - 1) * 1500 + (xs ? 1500 : 0) + (xl ? 1000 : 0) : S.single ? S.single[z] : S.prices[z][n - 1]; }
-    window.SiteCalc = { STYLES: STYLES, priceOf: priceOf, polyOk: polyOk, regular: regular, promoLive: function () { return promoLive; }, state: function () { return { id: st.id, ppl: ppl, size: size, stand: xStand, light: xLight, mat: mat }; } };
-    var st = STYLES[0], ppl = 1, size = 10, mat = 'plastic';
+    function dayDiff(date) { var t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(date + 'T00:00:00') - t) / 864e5); }
+    function quote(S, n, z, xs, xl, mat, term, date, indiv) {
+      if (indiv) return { p: null, kind: 'indiv' };
+      var p = priceOf(S, n, z, xs, xl, S.globe ? 'plastic' : mat); if (p == null) return { p: null, kind: 'confirm' };
+      if (term === 'date') {
+        if (!date) return { p: p, kind: 'needdate' };
+        if (dayDiff(date) < STD_DAYS) return URGENT_PCT ? { p: Math.round(p * (1 + URGENT_PCT / 100)), kind: 'urgent' } : { p: p, kind: 'urgent_tbd' };
+      }
+      return { p: p, kind: 'ok' };
+    }
+    function qHtml(q) {
+      var f = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); };
+      if (q.kind === 'indiv') return 'Індивідуальний прорахунок';
+      if (q.kind === 'confirm') return 'Ціну підтвердимо після фото';
+      var h = (promoLive ? '<s>' + moneyNum(regular(q.p)) + '</s> ' : '') + money(q.p);
+      return q.kind === 'urgent_tbd' ? 'від ' + h : h;
+    }
+    function qNote(q) {
+      if (q.kind === 'indiv') return 'Сидячі пози та додатковий декор рахуємо окремо: напишемо вартість після перегляду фото.';
+      if (q.kind === 'confirm') return 'Для цього варіанта ціну назвемо після перегляду фото.';
+      if (q.kind === 'needdate') return 'Оберіть дату: від неї залежить, чи потрібна доплата за терміновість.';
+      if (q.kind === 'urgent_tbd') return 'Це ціна за стандартний термін. На обрану дату виготовлення термінове: доплату назвемо після перегляду фото.';
+      if (q.kind === 'urgent') return 'У ціну включено доплату за термінове виготовлення (+' + URGENT_PCT + '%).';
+      return '';
+    }
+    window.SiteCalc = { STYLES: STYLES, priceOf: priceOf, quote: quote, qHtml: qHtml, qNote: qNote, stdDays: STD_DAYS, polyOk: polyOk, regular: regular, promoLive: function () { return promoLive; }, state: function () { return { id: st.id, ppl: ppl, size: size, stand: xStand, light: xLight, mat: mat, term: term, date: date, indiv: indiv }; } };
+    var st = STYLES[0], ppl = 1, size = 10, mat = 'plastic', term = 'std', date = '', indiv = false;
     var elS = document.getElementById('cStyle'), elP = document.getElementById('cPeople'), elZ = document.getElementById('cSize');
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
     function sizes() { return st.globe ? [0] : st.single ? Object.keys(st.single).map(Number) : st.sizes; }
@@ -369,14 +447,19 @@
       document.getElementById('cPeopleBox').hidden = st.people === 1;
       if (st.people > 1) chips(elP, [1, 2, 3, 4].slice(0, st.people).map(function (n) { return { v: n, t: String(n) }; }), ppl, function (v) { ppl = v; render(); });
       chips(elZ, zs.map(function (z) { return { v: z, t: z + ' см' }; }), size, function (v) { size = v; render(); });
-      if (!polyOk(st)) mat = 'plastic';
-      document.getElementById('cMatBox').hidden = !polyOk(st);
-      if (polyOk(st)) chips(document.getElementById('cMat'), [{ v: 'plastic', t: 'Пластик' }, { v: 'poly', t: 'Фотополімер (краща якість)' }], mat, function (v) { mat = v; render(); });
-      var p = priceOf(st, ppl, size, xStand, xLight, mat);
-      if (p == null) { document.getElementById('cPrice').textContent = 'Ціну підтвердимо після фото'; document.getElementById('cNote').textContent = 'Фотополімер: ціна для кількох людей залежить від фото, назвемо її після перегляду.'; return; }
-      document.getElementById('cPrice').innerHTML = promoLive ? '<s>' + fmt(regular(p)) + '</s> ' + fmt(p) + ' грн' : fmt(regular(p)) + ' грн';
-      document.getElementById('cNote').textContent = st.globe ? 'Снігова куля: до 2 людей у кулі. Фігурки пластикові.' : (st.pets && ppl > 1 ? 'Для кількох улюбленців вказано ціну за кількість фігурок.' : '');
+      document.getElementById('cMatBox').hidden = !!st.globe;
+      if (!st.globe) chips(document.getElementById('cMat'), [{ v: 'plastic', t: 'Пластик' }, { v: 'poly', t: 'Фотополімер (краща якість)' }], mat, function (v) { mat = v; render(); });
+      chips(document.getElementById('cTerm'), [{ v: 'std', t: 'Стандартний термін (2–3 тижні)' }, { v: 'date', t: 'На конкретну дату' }], term, function (v) { term = v; render(); });
+      var dEl = document.getElementById('cDate'); dEl.hidden = term !== 'date';
+      var mn = new Date(); mn.setDate(mn.getDate() + 3); dEl.min = mn.toISOString().slice(0, 10); if (dEl.value !== date) dEl.value = date;
+      var iB = document.getElementById('cIndiv'); iB.classList.toggle('on', indiv); iB.setAttribute('aria-checked', indiv);
+      var q = quote(st, ppl, size, xStand, xLight, mat, term, date, indiv);
+      document.getElementById('cPrice').innerHTML = qHtml(q);
+      var nt = qNote(q) || (st.globe ? 'Снігова куля: до 2 людей у кулі. Фігурки пластикові.' : (st.pets && ppl > 1 ? 'Для кількох улюбленців вказано ціну за кількість фігурок.' : ''));
+      Money.set(document.getElementById('cNote'), nt, Money.note());
     }
+    document.getElementById('cDate').addEventListener('change', function () { date = this.value; render(); });
+    document.getElementById('cIndiv').addEventListener('click', function () { indiv = !indiv; render(); });
     render();
     var nav = document.getElementById('navReviews');
     if (!document.getElementById('reviews') && nav) nav.remove();
