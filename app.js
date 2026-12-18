@@ -32,7 +32,7 @@
   window.Money = { set: setNote, note: curNote, cur: function () { return CUR; }, money: money, num: moneyNum, rate: function () { return { EUR: eff('EUR'), USD: eff('USD') }; } };
   var PLASTIC_MIN = 20;     // пластик лише від цього розміру (см); менші розміри (5, 10, 15) тільки фотополімер
   var STD_DAYS = 21;        // стандартний термін виготовлення: 2–3 тижні; на дату раніше за це = термінове
-  var URGENT_PER_DAY = 3;   // ПРОПОЗИЦІЯ (не затверджено власником): +3% до ціни за кожен день, на який термін коротший за STD_DAYS
+  var URGENT_PER_DAY = 3;   // ЗАТВЕРДЖЕНО власником 18.12.2026: +3% до ціни за кожен день, на який термін коротший за STD_DAYS
   var URGENT_CAP = 50;      // максимум доплати, %
   var URGENT_PCT = null;    // TODO власник: доплата за терміновість у %, напр. 20. Поки null: на термінову дату сайт пише «доплату назвемо після фото»
 
