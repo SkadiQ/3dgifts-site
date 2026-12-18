@@ -186,14 +186,14 @@
     var box = document.getElementById('order'), form = document.getElementById('orderForm'), msg = document.getElementById('oMsg');
     var next = document.getElementById('oNext'), back = document.getElementById('oBack'), steps = [].slice.call(form.querySelectorAll('.ostep'));
     var pills = [].slice.call(document.querySelectorAll('#oSteps li')), thumbs = document.getElementById('oThumbs'), files = document.getElementById('oFiles');
-    var C, st, ppl = 1, size = 10, xS = false, xL = false, step = 0, photos = [], t0 = 0, sending = false;
+    var C, st, ppl = 1, size = 10, mat = 'plastic', xS = false, xL = false, step = 0, photos = [], t0 = 0, sending = false;
     var LS = 'order_draft_v1';
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
     function showPrice() { return !document.getElementById('calc').hidden; }
     function sizes() { return st.globe ? [0] : st.single ? Object.keys(st.single).map(Number) : st.sizes; }
-    function sum() { return C.priceOf(st, ppl, size, xS, xL); }
+    function sum() { return C.priceOf(st, ppl, size, xS, xL, mat); }
     function what() {
-      var t = st.name + (st.people > 1 ? ', ' + ppl + ' ' + (ppl === 1 ? 'людина' : ppl < 5 ? 'людини' : 'людей') : '') + (st.globe ? '' : ', ' + size + ' см') + (st.globe ? ' (пластик)' : ', пластик');
+      var t = st.name + (st.people > 1 ? ', ' + ppl + ' ' + (ppl === 1 ? 'людина' : ppl < 5 ? 'людини' : 'людей') : '') + (st.globe ? '' : ', ' + size + ' см') + (st.globe ? ' (пластик)' : (mat === 'poly' ? ', фотополімер' : ', пластик'));
       if (st.globe) t += (xS ? ', унікальна підставка' : '') + (xL ? ', підсвітка' : '');
       return t;
     }
@@ -205,11 +205,14 @@
         b.addEventListener('click', function () { pick(it.v); }); el.appendChild(b);
       });
     }
-    function priceTxt() { var p = sum(); return (C.promoLive() ? '<s>' + fmt(C.regular(p)) + '</s> ' : '') + fmt(p) + ' грн'; }
+    function priceTxt() { var p = sum(); if (p == null) return 'підтвердимо після фото'; return (C.promoLive() ? '<s>' + fmt(C.regular(p)) + '</s> ' : '') + fmt(p) + ' грн'; }
     function render() {
       var zs = sizes(); if (zs.indexOf(size) < 0) size = zs[0];
       if (ppl > st.people) ppl = st.people;
       chips(document.getElementById('oStyle'), C.STYLES.map(function (x) { return { v: x.id, t: x.name }; }), st.id, function (v) { st = C.STYLES.filter(function (x) { return x.id === v; })[0]; render(); });
+      if (!C.polyOk(st)) mat = 'plastic';
+      document.getElementById('oMatBox').hidden = !C.polyOk(st);
+      if (C.polyOk(st)) chips(document.getElementById('oMat'), [{ v: 'plastic', t: 'Пластик' }, { v: 'poly', t: 'Фотополімер (краща якість)' }], mat, function (v) { mat = v; render(); });
       document.getElementById('oPeopleBox').hidden = st.people === 1;
       if (st.people > 1) chips(document.getElementById('oPeople'), [1, 2, 3, 4].slice(0, st.people).map(function (n) { return { v: n, t: String(n) }; }), ppl, function (v) { ppl = v; render(); });
       document.getElementById('oSizeBox').hidden = !!st.globe;
@@ -225,7 +228,7 @@
       }
       var pb = document.getElementById('oPriceBox'); pb.hidden = !showPrice();
       document.getElementById('oPrice').innerHTML = priceTxt();
-      document.getElementById('oNote').textContent = showPrice() ? 'Ціна для пластику. Точну вартість підтвердимо після перегляду фото.' : 'Вартість підтвердимо після перегляду фото.';
+      document.getElementById('oNote').textContent = showPrice() ? (mat === 'poly' ? 'Фотополімер: вища деталізація. Точну вартість підтвердимо після перегляду фото.' : 'Точну вартість підтвердимо після перегляду фото.') : 'Вартість підтвердимо після перегляду фото.';
     }
     function go(n) {
       step = n; steps.forEach(function (el, i) { el.hidden = i !== n; }); pills.forEach(function (p, i) { p.classList.toggle('on', i === n); });
@@ -290,7 +293,7 @@
     function open(fromCalc) {
       C = window.SiteCalc; if (!C) return;
       var s0 = C.state(); st = C.STYLES.filter(function (x) { return x.id === s0.id; })[0] || C.STYLES[0];
-      if (fromCalc) { ppl = s0.ppl; size = s0.size; xS = s0.stand; xL = s0.light; }
+      if (fromCalc) { ppl = s0.ppl; size = s0.size; xS = s0.stand; xL = s0.light; mat = s0.mat; }
       render(); go(0); box.hidden = false; t0 = Date.now(); document.body.style.overflow = 'hidden'; track('order_open');
     }
     function close() { box.hidden = true; document.body.style.overflow = ''; }
@@ -306,7 +309,7 @@
       var f = form;
       var body = JSON.stringify({
         action: 'site_order', key: FORM_KEY, consent: true, website: f.website.value,
-        name: f.name.value.trim(), phone: f.phone.value.trim(), messenger: mess(), what: what(), sum: showPrice() ? sum() : 0,
+        name: f.name.value.trim(), phone: f.phone.value.trim(), messenger: mess(), what: what(), sum: showPrice() ? (sum() || 0) : 0,
         city: f.city.value.trim(), branch: f.branch.value.trim(), receiver: f.other.checked ? f.receiver.value.trim() : '', comment: f.comment.value.trim(),
         photos: photos, utm_source: utm.utm_source, utm_campaign: utm.utm_campaign, utm_medium: utm.utm_medium, page: location.hostname + location.pathname, fill_ms: Date.now() - t0
       });
@@ -339,9 +342,11 @@
       { id: 'globe', name: 'Снігова куля', globe: true, people: 2, img: 'work-6.webp' }
     ];
     var xStand = false, xLight = false;
-    function priceOf(S, n, z, xs, xl) { return S.globe ? 4500 + (n - 1) * 1500 + (xs ? 1500 : 0) + (xl ? 1000 : 0) : S.single ? S.single[z] : S.prices[z][n - 1]; }
-    window.SiteCalc = { STYLES: STYLES, priceOf: priceOf, regular: regular, promoLive: function () { return promoLive; }, state: function () { return { id: st.id, ppl: ppl, size: size, stand: xStand, light: xLight }; } };
-    var st = STYLES[0], ppl = 1, size = 10;
+    var POLY = { 10: 2250, 15: 3000, 20: 4500, 25: 6000 }; // фотополімер, реалістична, 1 людина (Знания/Цены.md)
+    function polyOk(S) { return S.id === 'real'; }
+    function priceOf(S, n, z, xs, xl, mat) { if (mat === 'poly') return (polyOk(S) && n === 1) ? POLY[z] : null; return S.globe ? 4500 + (n - 1) * 1500 + (xs ? 1500 : 0) + (xl ? 1000 : 0) : S.single ? S.single[z] : S.prices[z][n - 1]; }
+    window.SiteCalc = { STYLES: STYLES, priceOf: priceOf, polyOk: polyOk, regular: regular, promoLive: function () { return promoLive; }, state: function () { return { id: st.id, ppl: ppl, size: size, stand: xStand, light: xLight, mat: mat }; } };
+    var st = STYLES[0], ppl = 1, size = 10, mat = 'plastic';
     var elS = document.getElementById('cStyle'), elP = document.getElementById('cPeople'), elZ = document.getElementById('cSize');
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
     function sizes() { return st.globe ? [0] : st.single ? Object.keys(st.single).map(Number) : st.sizes; }
@@ -364,7 +369,11 @@
       document.getElementById('cPeopleBox').hidden = st.people === 1;
       if (st.people > 1) chips(elP, [1, 2, 3, 4].slice(0, st.people).map(function (n) { return { v: n, t: String(n) }; }), ppl, function (v) { ppl = v; render(); });
       chips(elZ, zs.map(function (z) { return { v: z, t: z + ' см' }; }), size, function (v) { size = v; render(); });
-      var p = priceOf(st, ppl, size, xStand, xLight);
+      if (!polyOk(st)) mat = 'plastic';
+      document.getElementById('cMatBox').hidden = !polyOk(st);
+      if (polyOk(st)) chips(document.getElementById('cMat'), [{ v: 'plastic', t: 'Пластик' }, { v: 'poly', t: 'Фотополімер (краща якість)' }], mat, function (v) { mat = v; render(); });
+      var p = priceOf(st, ppl, size, xStand, xLight, mat);
+      if (p == null) { document.getElementById('cPrice').textContent = 'Ціну підтвердимо після фото'; document.getElementById('cNote').textContent = 'Фотополімер: ціна для кількох людей залежить від фото, назвемо її після перегляду.'; return; }
       document.getElementById('cPrice').innerHTML = promoLive ? '<s>' + fmt(regular(p)) + '</s> ' + fmt(p) + ' грн' : fmt(regular(p)) + ' грн';
       document.getElementById('cNote').textContent = st.globe ? 'Снігова куля: до 2 людей у кулі. Фігурки пластикові.' : (st.pets && ppl > 1 ? 'Для кількох улюбленців вказано ціну за кількість фігурок.' : '');
     }

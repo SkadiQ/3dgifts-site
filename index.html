@@ -22,7 +22,7 @@
   <a class="brand" href="#top" aria-label="3d.gifts.prints, на початок"><img src="img/logo-96.webp" width="48" height="48" alt="Логотип 3d.gifts.prints"><span class="bt"><b>3d.gifts.prints</b><small>3D-фігурки за фото</small></span></a>
   <a class="top-link" href="https://t.me/order_gifts3d" data-track="click_telegram_top" target="_blank" rel="noopener">Написати</a>
 </header>
-<nav class="nav" id="nav" aria-label="Розділи сторінки"><a href="#works">Фігурки</a><a href="#how">Як замовити</a><a href="#calc" id="navCalc" hidden>Вартість</a><a href="#reviews">Відгуки</a><a href="#form">Заявка</a><a href="#" data-order data-track="click_order_nav">Замовити</a></nav></div>
+<nav class="nav" id="nav" aria-label="Розділи сторінки"><a href="#calc" id="navCalc" hidden>Вартість</a><a href="#works">Фігурки</a><a href="#how">Як замовити</a><a href="#reviews">Відгуки</a><a href="#form">Заявка</a><a href="#" data-order data-track="click_order_nav">Замовити</a></nav></div>
 
 <main>
 
@@ -37,6 +37,24 @@
       <button class="btn btn-quick" type="button" data-order data-track="click_order_open">Оформити замовлення</button>
     </div>
     <ul class="chips"><li>Достатньо одного фото</li><li>Модель погоджуємо з вами</li><li>Нова пошта по Україні</li></ul>
+  </div>
+</section>
+
+<section class="sec" id="calc" hidden>
+  <div class="wrap narrow">
+    <h2>Розрахуйте вартість</h2>
+    <p class="sub">Оберіть стиль, кількість людей і розмір, і одразу побачите орієнтовну ціну.</p>
+    <div class="cphoto"><img id="cImg" alt="Приклад фігурки обраного стилю" src="img/work-7.webp"></div>
+    <div class="cg"><b>Стиль</b><div class="chipset" id="cStyle" role="radiogroup" aria-label="Стиль"></div></div>
+    <div class="cg" id="cMatBox"><b>Матеріал</b><div class="chipset" id="cMat" role="radiogroup" aria-label="Матеріал"></div></div>
+    <div class="cg" id="cPeopleBox"><b>Скільки людей у фігурці</b><div class="chipset" id="cPeople" role="radiogroup" aria-label="Кількість людей"></div></div>
+    <div class="cg" id="cSizeBox"><b>Розмір</b><div class="chipset" id="cSize" role="radiogroup" aria-label="Розмір"></div></div>
+    <div class="cg" id="cExtraBox" hidden><b>Додатково</b><div class="chipset" id="cExtra"></div></div>
+    <div class="cres"><span>Орієнтовна вартість</span><b id="cPrice">0 грн</b></div>
+    <p class="sub small" id="cNote"></p>
+    <button class="btn btn-main" id="cOrder" type="button" data-order data-from-calc data-track="click_calc_order">Замовити цей варіант</button>
+    <a class="btn btn-quick cq" href="https://ig.me/m/3d.gifts.prints" target="_blank" rel="noopener" data-track="click_instagram_calc">Або напишіть нам в Instagram</a>
+    <p class="sub small">Фотополімер: вища деталізація та якість. Для термінового виготовлення ціну скажемо в переписці. Точну вартість підтвердимо після фото.</p>
   </div>
 </section>
 
@@ -102,22 +120,7 @@
 
 
 <!-- Калькулятор вартості (містить ціни: показується разом із блоком «Вартість», тобто лише в ?draft або при SHOW_PRICES=true) -->
-<section class="sec" id="calc" hidden>
-  <div class="wrap narrow">
-    <h2>Розрахуйте вартість</h2>
-    <p class="sub">Оберіть стиль, кількість людей і розмір, і одразу побачите орієнтовну ціну.</p>
-    <div class="cphoto"><img id="cImg" alt="Приклад фігурки обраного стилю" src="img/work-7.webp"></div>
-    <div class="cg"><b>Стиль</b><div class="chipset" id="cStyle" role="radiogroup" aria-label="Стиль"></div></div>
-    <div class="cg" id="cPeopleBox"><b>Скільки людей у фігурці</b><div class="chipset" id="cPeople" role="radiogroup" aria-label="Кількість людей"></div></div>
-    <div class="cg" id="cSizeBox"><b>Розмір</b><div class="chipset" id="cSize" role="radiogroup" aria-label="Розмір"></div></div>
-    <div class="cg" id="cExtraBox" hidden><b>Додатково</b><div class="chipset" id="cExtra"></div></div>
-    <div class="cres"><span>Орієнтовна вартість</span><b id="cPrice">0 грн</b></div>
-    <p class="sub small" id="cNote"></p>
-    <button class="btn btn-main" id="cOrder" type="button" data-order data-from-calc data-track="click_calc_order">Замовити цей варіант</button>
-    <a class="btn btn-quick cq" href="https://ig.me/m/3d.gifts.prints" target="_blank" rel="noopener" data-track="click_instagram_calc">Або напишіть нам в Instagram</a>
-    <p class="sub small">Ціни для пластику. Для фотополімеру та термінового виготовлення ціну скажемо в переписці. Точну вартість підтвердимо після фото.</p>
-  </div>
-</section>
+
 
 
 <!-- 6. Понад 1000 -->
@@ -201,6 +204,7 @@
     <form id="orderForm" novalidate>
       <div class="ostep" data-step="1">
         <div class="cg"><b>Стиль</b><div class="chipset" id="oStyle" role="radiogroup" aria-label="Стиль"></div></div>
+        <div class="cg" id="oMatBox"><b>Матеріал</b><div class="chipset" id="oMat" role="radiogroup" aria-label="Матеріал"></div></div>
         <div class="cg" id="oPeopleBox"><b>Скільки людей у фігурці</b><div class="chipset" id="oPeople" role="radiogroup" aria-label="Кількість людей"></div></div>
         <div class="cg" id="oSizeBox"><b>Розмір</b><div class="chipset" id="oSize" role="radiogroup" aria-label="Розмір"></div></div>
         <div class="cg" id="oExtraBox" hidden><b>Додатково</b><div class="chipset" id="oExtra"></div></div>
