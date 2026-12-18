@@ -225,7 +225,7 @@
       var t = st.name + (st.people > 1 ? ', ' + ppl + ' ' + (ppl === 1 ? 'людина' : ppl < 5 ? 'людини' : 'людей') : '') + (st.globe ? '' : ', ' + size + ' см') + (st.globe ? ' (пластик)' : (mat === 'poly' ? ', фотополімер' : ', пластик'));
       if (st.globe) t += (xS ? ', унікальна підставка' : '') + (xL ? ', підсвітка' : '');
       t += term === 'date' && date ? '; на дату ' + date.split('-').reverse().join('.') : '; стандартний термін';
-      if (indiv) t += '; ІНДИВІДУАЛЬНО (' + C.ixLabels(ix).join(', ') + '): ' + ((document.getElementById('oIndivText').value || '').replace(/\s+/g, ' ').trim() || 'не описано') + ' (індивідуальний прорахунок)';
+      if (indiv) t += '; ІНДИВІДУАЛЬНО (' + C.ixLabels(ix, st.id).join(', ') + '): ' + ((document.getElementById('oIndivText').value || '').replace(/\s+/g, ' ').trim() || 'не описано') + ' (індивідуальний прорахунок)';
       return t;
     }
     function chips(el, items, cur, pick) {
@@ -261,8 +261,8 @@
       chips(document.getElementById('oTerm'), [{ v: 'std', t: 'Стандартний термін (2–3 тижні)' }, { v: 'date', t: 'На конкретну дату' }], term, function (v) { term = v; render(); });
       var dEl = document.getElementById('oDate'); dEl.hidden = term !== 'date';
       var mn = new Date(); mn.setDate(mn.getDate() + 3); dEl.min = mn.toISOString().slice(0, 10); if (dEl.value !== date) dEl.value = date;
-      C.ixChips(document.getElementById('oIndiv'), ix, !!st.globe, function () { render(); }); indiv = C.ixAny(ix, !!st.globe); document.getElementById('oIndivBox').hidden = !indiv;
-      document.getElementById('oViz').innerHTML = C.viz(st, ppl, ix, xS);
+      C.ixChips(document.getElementById('oIndiv'), ix, st.id, function () { render(); }); indiv = C.ixAny(ix, st.id); document.getElementById('oIndivBox').hidden = !indiv;
+      document.getElementById('oViz').innerHTML = C.viz(st, ppl, ix, xS, xL);
       var pb = document.getElementById('oPriceBox'); pb.hidden = !showPrice();
       document.getElementById('oPrice').innerHTML = priceTxt();
       Money.set(document.getElementById('oNote'), (showPrice() ? C.qNote(quote()) : '') || 'Точну вартість підтвердимо після перегляду фото.', showPrice() ? Money.note() : '');
@@ -420,20 +420,22 @@
       if (q.kind === 'urgent') return 'У ціну включено доплату за термінове виготовлення (+' + URGENT_PCT + '%).';
       return '';
     }
-    var IXL = { pose: 'Нестандартна поза', stand: 'Унікальна підставка', items: 'Додаткові предмети на фігурці', pet: 'Домашній улюбленець', decor: 'Декор' };
-    function ixKeys(globe) { return Object.keys(IXL).filter(function (k) { return !(globe && k === 'stand'); }); }
-    function ixAny(ix, globe) { return ixKeys(globe).some(function (k) { return ix[k]; }); }
-    function ixLabels(ix) { return Object.keys(IXL).filter(function (k) { return ix[k]; }).map(function (k) { return IXL[k]; }); }
-    function ixChips(box, ix, globe, cb) {
+    var IXL = { pose: 'Нестандартна поза', stand: 'Унікальна підставка', items: 'Додаткові предмети на фігурці', pet: 'Домашній улюбленець', decor: 'Декор', car: 'Авто разом із людиною' };
+    function ixLabel(k, sid) { return k === 'car' && sid === 'car' ? 'Додати людину до авто' : IXL[k]; }
+    function ixKeys(sid) { return Object.keys(IXL).filter(function (k) { return !(sid === 'globe' && (k === 'stand' || k === 'car')) && !(sid === 'car' && k === 'pose'); }); }
+    function ixAny(ix, sid) { return ixKeys(sid).some(function (k) { return ix[k]; }); }
+    function ixLabels(ix, sid) { return ixKeys(sid).filter(function (k) { return ix[k]; }).map(function (k) { return ixLabel(k, sid); }); }
+    function ixChips(box, ix, sid, cb) {
       box.innerHTML = '';
-      ixKeys(globe).forEach(function (k) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'chipb' + (ix[k] ? ' on' : ''); b.textContent = IXL[k];
+      ixKeys(sid).forEach(function (k) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'chipb' + (ix[k] ? ' on' : ''); b.textContent = ixLabel(k, sid);
         b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', ix[k] ? 'true' : 'false');
         b.addEventListener('click', function () { ix[k] = !ix[k]; cb(); }); box.appendChild(b);
       });
     }
-    function viz(S, n, ix, stand) {
-      return window.SiteViz ? window.SiteViz({ style: S.id, n: n, opts: { pose: ix.pose, stand: ix.stand || stand, items: ix.items, pet: ix.pet, decor: ix.decor } }) : '';
+    function viz(S, n, ix, stand, light) {
+      var on = function (k) { return ixKeys(S.id).indexOf(k) >= 0 && ix[k]; };
+      return window.SiteViz ? window.SiteViz({ style: S.id, n: n, opts: { pose: on('pose'), stand: on('stand') || (S.globe && stand), light: S.globe && light, items: on('items'), pet: on('pet'), decor: on('decor'), car: on('car') } }) : '';
     }
     window.SiteCalc = { ixLabels: ixLabels, ixChips: ixChips, ixAny: ixAny, viz: viz, STYLES: STYLES, priceOf: priceOf, quote: quote, qHtml: qHtml, qNote: qNote, stdDays: STD_DAYS, polyOk: polyOk, regular: regular, promoLive: function () { return promoLive; }, state: function () { return { id: st.id, ppl: ppl, size: size, stand: xStand, light: xLight, mat: mat, term: term, date: date, indiv: indiv, ix: ix }; } };
     var st = STYLES[0], ppl = 1, size = 10, mat = 'plastic', term = 'std', date = '', indiv = false, ix = {};
@@ -466,8 +468,8 @@
       chips(document.getElementById('cTerm'), [{ v: 'std', t: 'Стандартний термін (2–3 тижні)' }, { v: 'date', t: 'На конкретну дату' }], term, function (v) { term = v; render(); });
       var dEl = document.getElementById('cDate'); dEl.hidden = term !== 'date';
       var mn = new Date(); mn.setDate(mn.getDate() + 3); dEl.min = mn.toISOString().slice(0, 10); if (dEl.value !== date) dEl.value = date;
-      ixChips(document.getElementById('cIndiv'), ix, !!st.globe, render); indiv = ixAny(ix, !!st.globe);
-      document.getElementById('cViz').innerHTML = viz(st, ppl, ix, xStand);
+      ixChips(document.getElementById('cIndiv'), ix, st.id, render); indiv = ixAny(ix, st.id);
+      document.getElementById('cViz').innerHTML = viz(st, ppl, ix, xStand, xLight);
       var q = quote(st, ppl, size, xStand, xLight, mat, term, date, indiv);
       document.getElementById('cPrice').innerHTML = qHtml(q);
       var nt = qNote(q) || (st.globe ? 'Снігова куля: до 3 людей у кулі, +1\u00a0500 грн за кожну наступну людину. Фігурки пластикові.' : (st.pets && ppl > 1 ? 'Для кількох улюбленців вказано ціну за кількість фігурок.' : ''));

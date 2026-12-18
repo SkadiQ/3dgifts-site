@@ -357,3 +357,7 @@ body,.sub,.cards span,.steps p,details p{color:#1f3248}
 #calc .cphoto img{align-self:center;max-height:240px}
 #calc .cphoto .viz{margin-top:10px}
 @media(min-width:900px){#calc .cwide>.cphoto img{max-height:300px}.vizsvg{max-height:340px}}
+
+#calc .cphoto .viz{margin:0 0 4px}
+#calc .cphoto img{margin-top:10px;max-height:170px}
+@media(min-width:900px){#calc .cwide>.cphoto img{max-height:200px}}
