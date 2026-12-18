@@ -90,6 +90,7 @@
     'Отримувач інша людина': ['The recipient is someone else', 'Odbiorcą jest ktoś inny'], 'Імʼя та телефон отримувача': ['Recipient name and phone', 'Imię i telefon odbiorcy'],
     'Оплату на сайті не беремо. Після підтвердження ми перевіримо фото, назвемо точну вартість і надішлемо реквізити для оплати у вибраному месенджері.': ['We do not take payment on the site. After you confirm, we will check the photo, name the exact price and send payment details in your chosen messenger.', 'Nie pobieramy płatności na stronie. Po potwierdzeniu sprawdzimy zdjęcie, podamy dokładną cenę i wyślemy dane do płatności w wybranym komunikatorze.'],
     'умовами замовлення (оферта)': ['order terms (offer)', 'warunkami zamówienia (ofertą)'], 'та': ['and', 'oraz'],
+    'від': ['from', 'od'],
     'Назад': ['Back', 'Wstecz'], 'Далі': ['Next', 'Dalej'], 'Підтвердити замовлення': ['Confirm order', 'Potwierdź zamówienie'], 'Надсилаємо…': ['Sending…', 'Wysyłanie…'],
     'Дякуємо, замовлення прийнято!': ['Thank you, your order is received!', 'Dziękujemy, zamówienie przyjęte!'], 'Номер вашого замовлення:': ['Your order number:', 'Numer Twojego zamówienia:'],
     'Ми перевіримо фото, підтвердимо вартість і надішлемо реквізити для оплати. Щоб не чекати, напишіть нам просто зараз і назвіть номер замовлення.': ['We will check the photo, confirm the price and send payment details. To avoid waiting, message us right now and give the order number.', 'Sprawdzimy zdjęcie, potwierdzimy cenę i wyślemy dane do płatności. Żeby nie czekać, napisz do nas teraz i podaj numer zamówienia.'],
@@ -165,7 +166,7 @@
     for (var r = 0; r < RX.length; r++) { var m = k.match(RX[r][0]); if (m) return raw.replace(k, k.replace(RX[r][0], RX[r][1][i])); }
     if (!/[А-Яа-яІіЇїЄєҐґ]/.test(k)) return raw;
     var out = k; toks.forEach(function (t) { if (out.indexOf(t) >= 0) out = out.split(t).join(TOK[t][i]); });
-    return out === k ? raw : out;
+    return out === k ? raw : raw.replace(k, out);
   }
   window.T = T; window.getLang = function () { return lang; };
   var ATTRS = ['placeholder', 'aria-label', 'alt', 'title'];
