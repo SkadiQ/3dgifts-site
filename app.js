@@ -477,11 +477,21 @@
       document.getElementById('cViz').innerHTML = viz(st, ppl, ix, xStand, xLight);
       var q = quote(st, ppl, size, xStand, xLight, mat, term, date, indiv);
       document.getElementById('cPrice').innerHTML = qHtml(q);
+      document.getElementById('pbPrice').innerHTML = qHtml(q);
       var nt = qNote(q) || (st.globe ? 'Снігова куля: до 3 людей у кулі, +1\u00a0500 грн за кожну наступну людину. Фігурки пластикові.' : (st.pets && ppl > 1 ? 'Для кількох улюбленців вказано ціну за кількість фігурок.' : ''));
       Money.set(document.getElementById('cNote'), nt, Money.note());
     }
     document.getElementById('cDate').addEventListener('change', function () { date = this.value; render(); });
     render();
+    // Закріплена знизу панель ціни: зʼявляється, коли клієнт почав перемикати вибір і калькулятор у полі зору
+    (function () {
+      var bar = document.getElementById('pbar'), calcEl = document.getElementById('calc'), touched = false, inView = false;
+      function upd() { var on = touched && inView; bar.hidden = !on; document.body.classList.toggle('pbon', on); }
+      calcEl.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.chipb, .dateinp')) { touched = true; upd(); } });
+      calcEl.addEventListener('change', function () { touched = true; upd(); });
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; upd(); }, { threshold: 0.05 }).observe(calcEl);
+      else { inView = true; upd(); }
+    })();
     var nav = document.getElementById('navReviews');
     if (!document.getElementById('reviews') && nav) nav.remove();
     // показувати пункт меню «Вартість» лише коли блок цін видимий
