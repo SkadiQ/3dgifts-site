@@ -13,16 +13,13 @@
   // Лінійний персонаж (варіант В): ноги на y=0, центр x=0. v: real | cart | funko
   function person(i, sit, v) {
     var cart = v === 'cart', funko = v === 'funko', girl = i % 2 === 1, k = (i === 2) ? .64 : 1;
-    var H = funko ? 184 : cart ? 208 : 236, hr = funko ? 26 : cart ? 25 : 19, cy = -H + hr;
+    var H = funko ? 184 : cart ? 220 : 236, hr = funko ? 26 : cart ? 22 : 19, cy = -H + hr;
     var u = H / 236, sw = ' fill="#fff" stroke="' + LC + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
     var sY = -H + 2 * hr + 8, hipY = -0.46 * H, hemY = -0.32 * H, ls = sit ? 12 : 0, g = '';
     g += '<ellipse cx="0" cy="1" rx="' + (sit ? 34 : 26) + '" ry="4" fill="rgba(0,0,0,.10)"/>';
     if (girl && !funko) g += '<path d="M' + (-hr - 3) + ' ' + cy + ' Q' + (-hr - 8) + ' ' + (cy + 48) + ' ' + (-hr + 2) + ' ' + (sY + 14 + ls) + ' L' + (hr - 2) + ' ' + (sY + 14 + ls) + ' Q' + (hr + 8) + ' ' + (cy + 48) + ' ' + (hr + 3) + ' ' + cy + 'Z"' + sw + '/>';
     // ноги
-    if (sit) {
-      g += '<rect x="-14" y="-47" width="44" height="15" rx="7"' + sw + '/><rect x="17" y="-41" width="13" height="39" rx="6"' + sw + '/><rect x="-4" y="-41" width="13" height="39" rx="6"' + sw + '/>';
-      g += '<path d="M15 -3 h20 q3 0 3 5 h-23z"' + sw + '/><path d="M-6 -3 h20 q3 0 3 5 h-23z"' + sw + '/>';
-    } else if (girl) {
+    if (sit) {} else if (girl) {
       g += '<rect x="-13" y="' + hemY + '" width="9" height="' + (-hemY - 7) + '" rx="4"' + sw + '/><rect x="4" y="' + hemY + '" width="9" height="' + (-hemY - 7) + '" rx="4"' + sw + '/>';
       g += '<path d="M-14 -8 h12 q3 0 3 5 q-8 5 -18 5 q0 -6 3 -10z"' + sw + '/><path d="M2 -8 h12 q3 0 3 5 q-8 5 -18 5z"' + sw + '/>';
     } else {
@@ -33,8 +30,12 @@
     var al = 0.27 * H;
     [-1, 1].forEach(function (d) { g += '<path d="M' + (d * 25) + ' ' + (sY + 4) + ' Q' + (d * 38) + ' ' + (sY + 12) + ' ' + (d * 36) + ' ' + (sY + al) + ' L' + (d * 26) + ' ' + (sY + al) + ' Q' + (d * 23) + ' ' + (sY + 22) + ' ' + (d * 19) + ' ' + (sY + 10) + 'Z"' + sw + '/><circle cx="' + (d * 31) + '" cy="' + (sY + al + 6) + '" r="5.5"' + sw + '/>'; });
     if (girl) g += '<path d="M-22 ' + (sY + 6) + ' Q-22 ' + (sY - 2) + ' -13 ' + (sY - 2) + ' H13 Q22 ' + (sY - 2) + ' 22 ' + (sY + 6) + ' L17 ' + (-0.55 * H) + ' L' + (31 + (sit ? 4 : 0)) + ' ' + (hemY + (sit ? 26 : 0)) + ' H' + (-31 - (sit ? 4 : 0)) + ' L-17 ' + (-0.55 * H) + 'Z"' + sw + '/><path d="M-17 ' + (-0.55 * H) + ' H17" stroke="' + LC + '" stroke-width="2"/>';
-    else g += '<path d="M-27 ' + (sY + 8) + ' Q-27 ' + (sY - 3) + ' -14 ' + (sY - 3) + ' H14 Q27 ' + (sY - 3) + ' 27 ' + (sY + 8) + ' L21 ' + (hipY + (sit ? 30 : 0)) + ' H-21Z"' + sw + '/><path d="M-6 ' + (sY - 3) + ' L0 ' + (sY + 9) + ' L6 ' + (sY - 3)+ '" fill="none" stroke="' + LC + '" stroke-width="2"/>';
+    else g += '<path d="M-27 ' + (sY + 8) + ' Q-27 ' + (sY - 3) + ' -14 ' + (sY - 3) + ' H14 Q27 ' + (sY - 3) + ' 27 ' + (sY + 8) + ' L21 ' + (hipY + (sit ? 55 : 0)) + ' H-21Z"' + sw + '/><path d="M-6 ' + (sY - 3) + ' L0 ' + (sY + 9) + ' L6 ' + (sY - 3)+ '" fill="none" stroke="' + LC + '" stroke-width="2"/>';
     g += '</g>';
+    if (sit) {
+      g += '<rect x="-14" y="-47" width="44" height="15" rx="7"' + sw + '/><rect x="17" y="-41" width="13" height="39" rx="6"' + sw + '/><rect x="-4" y="-41" width="13" height="39" rx="6"' + sw + '/>';
+      g += '<path d="M15 -3 h20 q3 0 3 5 h-23z"' + sw + '/><path d="M-6 -3 h20 q3 0 3 5 h-23z"' + sw + '/>';
+    }
     var hcy = cy + ls;
     g += '<rect x="-5" y="' + (hcy + hr - 4) + '" width="10" height="' + (sY + ls - (hcy + hr) + 8) + '"' + sw + '/>';
     if (funko) g += '<rect x="-28" y="' + (hcy - 26) + '" width="56" height="50" rx="13"' + sw + '/>';
@@ -44,7 +45,7 @@
     else if (funko) g += '<path d="M-28 ' + (hcy - 4) + ' V' + (hcy - 12) + ' Q-28 ' + (hcy - 26) + ' 0 ' + (hcy - 26) + ' Q28 ' + (hcy - 26) + ' 28 ' + (hcy - 12) + ' V' + (hcy - 4) + ' Q14 ' + (hcy - 16) + ' 0 ' + (hcy - 16) + ' Q-14 ' + (hcy - 16) + ' -28 ' + (hcy - 4) + 'Z"' + sw + '/>';
     else g += '<path d="M' + (-hw) + ' ' + hcy + ' Q' + (-hw - 1) + ' ' + (hcy - hr - 5) + ' 0 ' + (hcy - hr - 4) + ' Q' + (hw + 1) + ' ' + (hcy - hr - 5) + ' ' + hw + ' ' + hcy + ' Q' + (hw * .5) + ' ' + (hcy - hr * .62) + ' 0 ' + (hcy - hr * .6) + ' Q' + (-hw * .5) + ' ' + (hcy - hr * .62) + ' ' + (-hw) + ' ' + hcy + 'Z"' + sw + '/>';
     var ex = funko ? 10 : 6.5, ey = hcy + 3;
-    if (cart) g += '<circle cx="-8.5" cy="' + ey + '" r="5.2" fill="#fff" stroke="' + LC + '" stroke-width="2"/><circle cx="8.5" cy="' + ey + '" r="5.2" fill="#fff" stroke="' + LC + '" stroke-width="2"/><circle cx="-7.5" cy="' + (ey + 1) + '" r="2.2" fill="' + LC + '"/><circle cx="9.5" cy="' + (ey + 1) + '" r="2.2" fill="' + LC + '"/>';
+    if (cart) g += '<circle cx="-8" cy="' + ey + '" r="3.4" fill="' + LC + '"/><circle cx="8" cy="' + ey + '" r="3.4" fill="' + LC + '"/><circle cx="-7" cy="' + (ey - 1) + '" r="1.1" fill="#fff"/><circle cx="9" cy="' + (ey - 1) + '" r="1.1" fill="#fff"/><circle cx="-14" cy="' + (ey + 7) + '" r="3.2" fill="#f6b9b9"/><circle cx="14" cy="' + (ey + 7) + '" r="3.2" fill="#f6b9b9"/>';
     else g += '<circle cx="' + (-ex) + '" cy="' + ey + '" r="2.3" fill="' + LC + '"/><circle cx="' + ex + '" cy="' + ey + '" r="2.3" fill="' + LC + '"/>';
     g += '<path d="M-5 ' + (hcy + 11) + ' Q0 ' + (hcy + 15) + ' 5 ' + (hcy + 11) + '" fill="none" stroke="' + LC + '" stroke-width="2" stroke-linecap="round"/>';
     return '<g transform="scale(' + k + ')">' + g + '</g>';
@@ -77,7 +78,7 @@
   function snow(n) { var s = ''; for (var i = 0; i < n; i++) s += '<circle cx="' + (60 + (i * 47) % 200) + '" cy="' + (50 + (i * 61) % 170) + '" r="' + (1.4 + (i % 3) * .6) + '" fill="#fff" opacity=".9"/>'; return s; }
 
   window.SiteViz = function (v) {
-    var n = Math.max(1, Math.min(4, v.n || 1)), o = v.opts || {}, st = v.style, globe = st === 'globe', isCar = st === 'car', isPet = st === 'pet';
+    var n = Math.max(1, Math.min(5, v.n || 1)), o = v.opts || {}, st = v.style, globe = st === 'globe', isCar = st === 'car', isPet = st === 'pet';
     var variant = st === 'cart' ? 'cart' : st === 'funko' ? 'funko' : 'real';
     var pose = o.pose && !isCar && !isPet;
     var els = []; // {w, svg}

@@ -220,11 +220,11 @@
     var LS = 'order_draft_v1';
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
     function showPrice() { return !document.getElementById('calc').hidden; }
-    function sizes() { return st.globe ? [0] : st.single ? Object.keys(st.single).map(Number) : st.sizes; }
+    function sizes() { return st.globe ? [0] : (st.single ? Object.keys(st.single).map(Number) : st.sizes).concat([99]); }
     function quote() { return C.quote(st, ppl, size, xS, xL, mat, term, date, indiv); }
     function sum() { return quote().p; }
     function what() {
-      var t = st.name + (st.people > 1 ? ', ' + ppl + ' ' + (ppl === 1 ? 'людина' : ppl < 5 ? 'людини' : 'людей') : '') + (st.globe ? '' : ', ' + size + ' см') + (st.globe ? ' (пластик)' : (mat === 'poly' ? ', фотополімер' : ', пластик'));
+      var t = st.name + (st.people > 1 ? ', ' + (ppl === 5 ? '5 і більше' : ppl) + ' ' + (ppl === 1 ? 'людина' : ppl < 5 ? 'людини' : 'людей') : '') + (st.globe ? '' : ', ' + (size === 99 ? 'понад 25 см' : size + ' см')) + (st.globe ? ' (пластик)' : (mat === 'poly' ? ', фотополімер' : ', пластик'));
       if (st.globe) t += (xS ? ', унікальна підставка' : '') + (xL ? ', підсвітка' : '');
       t += term === 'date' && date ? '; на дату ' + date.split('-').reverse().join('.') : '; стандартний термін';
       if (indiv) t += '; ІНДИВІДУАЛЬНО (' + C.ixLabels(ix, st.id).join(', ') + '): ' + ((document.getElementById('oIndivText').value || '').replace(/\s+/g, ' ').trim() || 'не описано') + ' (індивідуальний прорахунок)';
@@ -241,16 +241,16 @@
     function priceTxt() { return C.qHtml(quote()); }
     function render() {
       var zs = sizes(); if (zs.indexOf(size) < 0) size = zs[0];
-      if (ppl > st.people) ppl = st.people;
+      if (ppl > st.people + (st.id === 'real' || st.id === 'cart' ? 1 : 0)) ppl = st.people;
       chips(document.getElementById('oStyle'), C.STYLES.map(function (x) { return { v: x.id, t: x.name }; }), st.id, function (v) { st = C.STYLES.filter(function (x) { return x.id === v; })[0]; render(); });
       document.getElementById('oMatBox').hidden = !!st.globe;
       var onlyPoly = !st.globe && size < PLASTIC_MIN; if (onlyPoly) mat = 'poly';
       document.getElementById('oMatHint').hidden = !onlyPoly;
       if (!st.globe) chips(document.getElementById('oMat'), (onlyPoly ? [] : [{ v: 'plastic', t: 'Пластик' }]).concat([{ v: 'poly', t: 'Фотополімер (краща якість)' }]), mat, function (v) { mat = v; render(); });
       document.getElementById('oPeopleBox').hidden = st.people === 1;
-      if (st.people > 1) chips(document.getElementById('oPeople'), [1, 2, 3, 4].slice(0, st.people).map(function (n) { return { v: n, t: String(n) }; }), ppl, function (v) { ppl = v; render(); });
+      if (st.people > 1) chips(document.getElementById('oPeople'), (st.people === 4 && (st.id === 'real' || st.id === 'cart') ? [1, 2, 3, 4, 5] : [1, 2, 3, 4]).slice(0, st.people + (st.id === 'real' || st.id === 'cart' ? 1 : 0)).map(function (n) { return { v: n, t: n === 5 ? '5 і більше' : String(n) }; }), ppl, function (v) { ppl = v; render(); });
       document.getElementById('oSizeBox').hidden = !!st.globe;
-      if (!st.globe) chips(document.getElementById('oSize'), zs.map(function (z) { return { v: z, t: z + ' см' }; }), size, function (v) { size = v; render(); });
+      if (!st.globe) chips(document.getElementById('oSize'), zs.map(function (z) { return { v: z, t: z === 99 ? 'Більше 25 см' : z + ' см' }; }), size, function (v) { size = v; render(); });
       document.getElementById('oExtraBox').hidden = !st.globe;
       if (st.globe) {
         var ex = document.getElementById('oExtra'); ex.innerHTML = '';
@@ -400,6 +400,7 @@
     function dayDiff(date) { var t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(date + 'T00:00:00') - t) / 864e5); }
     function quote(S, n, z, xs, xl, mat, term, date, indiv) {
       if (indiv) return { p: null, kind: 'indiv' };
+      if (z === 99 || n > 4) return { p: null, kind: 'big' };
       var p = priceOf(S, n, z, xs, xl, S.globe ? 'plastic' : mat); if (p == null) return { p: null, kind: 'confirm' };
       if (term === 'date') {
         if (!date) return { p: p, kind: 'needdate' };
@@ -409,13 +410,14 @@
     }
     function qHtml(q) {
       var f = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); };
-      if (q.kind === 'indiv') return 'Індивідуальний прорахунок';
+      if (q.kind === 'indiv' || q.kind === 'big') return 'Індивідуальний прорахунок';
       if (q.kind === 'confirm') return 'Ціну підтвердимо після фото';
       var h = (promoLive ? '<s>' + moneyNum(regular(q.p)) + '</s> ' : '') + money(q.p);
       return q.kind === 'urgent_tbd' ? 'від ' + h : h;
     }
     function qNote(q) {
       if (q.kind === 'indiv') return 'Сидячі пози та додатковий декор рахуємо окремо: напишемо вартість після перегляду фото.';
+      if (q.kind === 'big') return 'Розмір понад 25 см або 5 і більше людей: вартість рахуємо індивідуально після перегляду фото.';
       if (q.kind === 'confirm') return 'Для цього варіанта ціну назвемо після перегляду фото.';
       if (q.kind === 'needdate') return 'Оберіть дату. Якщо раніше ніж за 3 тижні, діє доплата за терміновість: чим менше часу, тим більша.';
       if (q.kind === 'urgent_tbd') return 'Це ціна за стандартний термін. На обрану дату виготовлення термінове: доплату назвемо після перегляду фото.';
@@ -443,7 +445,7 @@
     var st = STYLES[0], ppl = 1, size = 10, mat = 'plastic', term = 'std', date = '', indiv = false, ix = {};
     var elS = document.getElementById('cStyle'), elP = document.getElementById('cPeople'), elZ = document.getElementById('cSize');
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
-    function sizes() { return st.globe ? [0] : st.single ? Object.keys(st.single).map(Number) : st.sizes; }
+    function sizes() { return st.globe ? [0] : (st.single ? Object.keys(st.single).map(Number) : st.sizes).concat([99]); }
     function chips(box, items, cur, onPick) {
       box.innerHTML = '';
       items.forEach(function (it) {
@@ -454,15 +456,15 @@
     }
     function render() {
       var zs = sizes(); if (zs.indexOf(size) < 0) size = zs[0];
-      if (ppl > st.people) ppl = st.people;
+      if (ppl > st.people + (st.id === 'real' || st.id === 'cart' ? 1 : 0)) ppl = st.people;
       document.getElementById('cImg').src = 'img/' + st.img;
       document.getElementById('cSizeBox').hidden = !!st.globe;
       document.getElementById('cExtraBox').hidden = !st.globe;
       if (st.globe) chips(document.getElementById('cExtra'), [{ v: 'stand', t: 'Унікальна підставка +1\u00a0500' }, { v: 'light', t: 'Підсвітка +1\u00a0000' }], null, function () {}), [].forEach.call(document.querySelectorAll('#cExtra .chipb'), function (b, i) { var on = i ? xLight : xStand; b.classList.toggle('on', on); b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', on); b.onclick = function () { if (i) xLight = !xLight; else xStand = !xStand; render(); }; });
       chips(elS, STYLES.map(function (s) { return { v: s.id, t: s.name }; }), st.id, function (v) { st = STYLES.filter(function (s) { return s.id === v; })[0]; render(); });
       document.getElementById('cPeopleBox').hidden = st.people === 1;
-      if (st.people > 1) chips(elP, [1, 2, 3, 4].slice(0, st.people).map(function (n) { return { v: n, t: String(n) }; }), ppl, function (v) { ppl = v; render(); });
-      chips(elZ, zs.map(function (z) { return { v: z, t: z + ' см' }; }), size, function (v) { size = v; render(); });
+      if (st.people > 1) chips(elP, (st.people === 4 && (st.id === 'real' || st.id === 'cart') ? [1, 2, 3, 4, 5] : [1, 2, 3, 4]).slice(0, st.people + (st.id === 'real' || st.id === 'cart' ? 1 : 0)).map(function (n) { return { v: n, t: n === 5 ? '5 і більше' : String(n) }; }), ppl, function (v) { ppl = v; render(); });
+      chips(elZ, zs.map(function (z) { return { v: z, t: z === 99 ? 'Більше 25 см' : z + ' см' }; }), size, function (v) { size = v; render(); });
       document.getElementById('cMatBox').hidden = !!st.globe;
       var onlyPoly = !st.globe && size < PLASTIC_MIN; if (onlyPoly) mat = 'poly';
       document.getElementById('cMatHint').hidden = !onlyPoly;
