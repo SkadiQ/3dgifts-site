@@ -416,3 +416,5 @@ body.pbon{padding-bottom:84px}
 .pulse{animation:cpulse 1.2s ease 2}@keyframes cpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .dc{display:contents}.dc[hidden]{display:none}
 @media(min-width:900px){#oIntl .sub{grid-column:1/-1}}
+
+.payopt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}

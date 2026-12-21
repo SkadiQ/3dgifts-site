@@ -266,7 +266,9 @@
         <div class="cta"><button class="btn btn-main" type="button" id="payNow">Оплатити зараз</button><button class="btn btn-alt" type="button" id="payLater">Спочатку зв’язатися</button></div>
         <div class="paycard" id="payCard" hidden>
           <b>Реквізити для оплати</b>
+          <div class="payopt" role="group" aria-label="Варіант оплати"><button class="chipb on" type="button" id="payFull">Вся сума</button><button class="chipb" type="button" id="payHalf">Передоплата 50%</button></div>
           <p>Сума до сплати: <b id="payAmt"></b></p>
+          <p class="sub small" id="payRest" hidden>Решту 50% (<span id="payRestAmt"></span>) сплачуєте після погодження моделі.</p>
           <p>Найменування отримувача: <span id="payName"></span></p>
           <p id="payCardRow" hidden>Картка: <b id="payCardNum"></b></p>
           <p>Код отримувача: <b id="payCode"></b></p>

@@ -373,23 +373,31 @@
     });
     form.branch.addEventListener('focus', function () { if (npRef && !form.branch.value) form.branch.dispatchEvent(new Event('input')); });
     // ---- Оплата одразу після замовлення (лише для готової ціни без індивідуальних доплат) ----
-    var lastOrderId = '', payNotified = false;
+    var lastOrderId = '', payNotified = false, payTotal = 0, payHalf = false;
+    function showPayAmt(half) {
+      payHalf = half; var h = Math.ceil(payTotal / 2), a = half ? h : payTotal;
+      document.getElementById('payAmt').textContent = a.toLocaleString('uk-UA') + ' грн';
+      document.getElementById('payRest').hidden = !half; document.getElementById('payRestAmt').textContent = (payTotal - h).toLocaleString('uk-UA') + ' грн';
+      document.getElementById('payFull').classList.toggle('on', !half); document.getElementById('payHalf').classList.toggle('on', half);
+    }
     function setupPay(amount, id) {
       lastOrderId = id; payNotified = false;
       var box2 = document.getElementById('payBox'), ok = amount > 0 && PAY.name && (PAY.card || PAY.iban);
       box2.hidden = !ok; document.getElementById('payCard').hidden = true; document.getElementById('payLaterTxt').hidden = !!ok; document.getElementById('payNow').classList.remove('sel'); document.getElementById('payLater').classList.remove('sel'); document.getElementById('doneCta').classList.remove('pulse');
       if (!ok) return;
-      document.getElementById('payAmt').textContent = amount.toLocaleString('uk-UA') + ' грн';
+      payTotal = amount; showPayAmt(false);
       document.getElementById('payName').textContent = PAY.name;
       document.getElementById('payCardNum').textContent = PAY.card; document.getElementById('payCardRow').hidden = !PAY.card;
       document.getElementById('payIban').textContent = PAY.iban; document.getElementById('payIbanRow').hidden = !PAY.iban;
       document.getElementById('payRef').textContent = id;
       document.getElementById('payCode').textContent = PAY.code; document.getElementById('payBank').textContent = PAY.bank; document.getElementById('payPurpose').textContent = PAY.purpose;
     }
+    document.getElementById('payFull').addEventListener('click', function () { showPayAmt(false); track('pay_full'); });
+    document.getElementById('payHalf').addEventListener('click', function () { showPayAmt(true); track('pay_half'); });
     document.getElementById('payNow').addEventListener('click', function () {
       document.getElementById('payCard').hidden = false; document.getElementById('payLaterTxt').hidden = true; track('click_pay_now'); document.getElementById('payNow').classList.add('sel'); document.getElementById('payLater').classList.remove('sel');
       if (lastOrderId && !payNotified) { payNotified = true; // повідомляємо бота: адмін побачить 💳 і чекатиме скрін оплати
-        fetch(FORM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'site_order_pay', key: FORM_KEY, id: lastOrderId }), redirect: 'follow' }).catch(function () {}); }
+        fetch(FORM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'site_order_pay', key: FORM_KEY, id: lastOrderId, half: payHalf }), redirect: 'follow' }).catch(function () {}); }
     });
     document.getElementById('payLater').addEventListener('click', function () {
       document.getElementById('payCard').hidden = true; document.getElementById('payLaterTxt').hidden = false; track('click_pay_later');
